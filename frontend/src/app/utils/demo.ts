@@ -13,7 +13,7 @@ export const DEMO_LEAGUE_ID = 0;
 export const DEMO_SCENARIO_INFO: Record<DemoScenario, { label: string; description: string }> = {
   midweek: {
     label: 'Mid-week',
-    description: 'Before the week’s games: set a lineup, work the waiver wire and weigh up trades.',
+    description: 'Before Sunday’s games: set a lineup, work the waiver wire and weigh up trades.',
   },
   gameday: {
     label: 'Game day',

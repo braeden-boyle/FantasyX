@@ -1,7 +1,7 @@
 // Records one league's backend responses for the demo (docs/PLAN.md, "Demo mode"), run by hand
 // against a local backend:
 //
-//   npm run capture:demo -- midweek    the Wednesday or Thursday before kickoff, after waivers clear
+//   npm run capture:demo -- midweek    after waivers clear, any time before Sunday's first kickoff
 //   npm run capture:demo -- gameday    Sunday morning; it then runs until the day's games are over
 //
 // Environment: API_URL (default http://localhost:8080), LEAGUE_ID, ESPN_S2 and SWID (private

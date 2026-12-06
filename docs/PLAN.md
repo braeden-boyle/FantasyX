@@ -1519,7 +1519,7 @@ Let a visitor who's curious about FantasyX, but has no ESPN league to hand (or d
 
 - **Data: a scrubbed snapshot of a real league.** A capture script records the backend's responses for one real league. A scrub step then swaps every team name, abbreviation, manager name and uploaded logo for made-up ones, and renames the league "FantasyX Demo League". NFL players, stats and projections stay real.
 - **Two scenarios, switchable at any time:**
-  - **Mid-week:** last week's games are final and this week's haven't kicked off. This is the scenario for start/sit, waivers and trades.
+  - **Mid-week:** last week's games are final and Sunday's haven't kicked off. Thursday night's game may already be final, if the capture is taken on a Friday or Saturday, and the card says "Before Sunday's games" to cover both. This is the scenario for start/sit, waivers and trades.
   - **Game day:** a recorded replay of a real Sunday. Games go from upcoming to live to final, with real scores, last plays and box scores, and the matchup view's win probability moves with them.
 - **Game day is recorded, not simulated.** A capture run during a real Sunday saves the matchups and each NFL game's detail every ~10 minutes. The demo plays those frames back on a demo clock. It can only be captured on a game day; the next one is Sunday, Nov 1.
   - **Captured once, never refreshed (confirmed 2026-10-26).** The demo is a frozen snapshot of one week, so it's one ~5-minute mid-week run and one Sunday with the capturing computer on, and that's all. Generating the game day from a mid-week snapshot, or faking the whole league, were turned down in favour of real data.
