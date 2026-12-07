@@ -1762,7 +1762,10 @@ Sunday, Nov 1 wasn't recorded, so both scenarios were taken again from week 13, 
   - The end reads "Sun 11:10 PM · Final", with Skip ahead disabled.
   - Mid-week shows week 13, with Thursday's game final.
 - **Fixed: Skip ahead overshot by a frame.** Frames are taken a second or so after each mark (1:30:01), so 30 minutes from 1:00:01 missed 1:30:00 and landed on 1:40. `skipAheadStart` now counts a step up to a minute short of the target as reaching it (`SKIP_LEEWAY_MS`), with a test. Four skips from the start now read 1:00, 1:30, 2:00 and 2:30.
-- **The default team, Audible Alchemists, is now a poor showcase.** By week 13 it's last at 3-9, out of the playoffs (0%), so its playoff odds and the trade analyzer's before and after odds read 0%. Of the teams on the playoff bubble, Pick Six Pack (team 4) fits best: 6-6 with 89.7% odds, a start/sit suggestion (+1.2), and a 110.9–84.4 win on game day. Sack Attack and Waiver Wire Wizards suggest +0.5. Gridiron Gnomes, Fumble Factory and Play Action Pros have nothing to suggest.
+- **The default team is now Pick Six Pack (team 4).** Audible Alchemists was a poor showcase by week 13: last at 3-9 and out of the playoffs (0%), so its playoff odds and the trade analyzer's before and after odds read 0%.
+  - Pick Six Pack fits best of the teams on the playoff bubble: 6-6 with 89.7% odds, a start/sit suggestion (+1.2) shown on My Team, and a 110.9–84.4 win on game day.
+  - Sack Attack and Waiver Wire Wizards suggest +0.5. Gridiron Gnomes, Fumble Factory and Play Action Pros have nothing to suggest.
+  - Set with `DEMO_TEAM_ID=4 npm run scrub:demo`. Only the two manifests changed; the other 1,282 files are byte-for-byte the same.
 
 ## Open questions
 
