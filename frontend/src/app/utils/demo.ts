@@ -127,11 +127,17 @@ export function msUntilNextStep(stepCount: number, startedAt: number, now: numbe
   return step >= stepCount - 1 ? null : startedAt + (step + 1) * DEMO_STEP_MS - now;
 }
 
-// The replay start that moves it on by `minutes` of game time: to the first step at least that far
-// past the current one's time, or the last step. It never moves back.
+// How far short of a skip's target a step can be and still count as reaching it. Frames are taken
+// a second or two after each mark (1:30:01), so a 30-minute skip from 1:00:01 should land on 1:30:00,
+// not the frame after it.
+const SKIP_LEEWAY_MS = 60 * 1000;
+
+// The replay start that moves it on by `minutes` of game time: to the first step about that far
+// past the current one's time (SKIP_LEEWAY_MS short is close enough), or the last step. It never
+// moves back.
 export function skipAheadStart(times: readonly number[], startedAt: number, now: number, minutes: number): number {
   const step = replayStep(times.length, startedAt, now);
-  const target = times[step] + minutes * 60 * 1000;
+  const target = times[step] + minutes * 60 * 1000 - SKIP_LEEWAY_MS;
   const index = times.findIndex((t, i) => i > step && t >= target);
   const next = index === -1 ? times.length - 1 : index;
   return now - next * DEMO_STEP_MS;

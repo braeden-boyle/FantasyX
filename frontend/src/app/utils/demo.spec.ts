@@ -101,4 +101,17 @@ describe('the game-day replay', () => {
     // Nothing further: it stays on the last step.
     expect(replayStep(4, skipAheadStart(times, s2, start, 30), start)).toBe(3);
   });
+
+  it('lands on the frame at the mark, though frames are taken a second or so either side of it', () => {
+    // Frames at 1:00:01, 1:10:00, 1:20:01 and 1:30:00: 30 minutes from the first is the last, not past it.
+    const jittery = stepTimes(manifest, [
+      { frame: 0, capturedAt: '2026-11-01T18:00:01Z', games: [] },
+      { frame: 1, capturedAt: '2026-11-01T18:10:00Z', games: [] },
+      { frame: 2, capturedAt: '2026-11-01T18:20:01Z', games: [] },
+      { frame: 3, capturedAt: '2026-11-01T18:30:00Z', games: [] },
+      { frame: 4, capturedAt: '2026-11-01T18:40:01Z', games: [] },
+    ]);
+    const onFrame0 = start - DEMO_STEP_MS;
+    expect(stepFrame(replayStep(6, skipAheadStart(jittery, onFrame0, start, 30), start))).toBe(3);
+  });
 });

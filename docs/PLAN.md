@@ -1744,6 +1744,26 @@ Week 8 of the user's league, captured on Thursday at 5:22 PM ET, before that nig
 - **Left as is:** two 404s in the console on each load, from checking for game day's files. They go away once game day is captured.
 - `ng build` and Vitest's 234 tests pass, and the scripts type-check. The initial bundle is 186.8 kB over the warning. That's about 3 kB more than before, from the card restyle and the logo fix, and about 19 kB over `main` in all.
 
+## The real week 13 captures (2026-12-06)
+
+Sunday, Nov 1 wasn't recorded, so both scenarios were taken again from week 13, so that they show the same week. The capture timing changed with it: Mid-week can be taken any time before Sunday's first kickoff, and its card description now reads "Before Sunday's games".
+
+- **Mid-week:** taken on Saturday at 8:52 PM ET, so Thursday's KC@LAR game is already final. 497 files: 3.5 MB raw, 656 kB gzipped.
+- **Game day:**
+  - The Sunday-morning capture is from 12:15 PM ET. Then there are 58 frames, from 1:00 PM to 11:10 PM ET, 10 minutes apart.
+  - The one longer gap, 7:40 to 8:30 PM, is the quiet stretch between the late games ending and the 8:20 PM Sunday night kickoff. The frames in it were skipped as unchanged.
+  - The last frame has every Sunday game final, with Monday night's DAL@SEA still to come.
+  - 787 files: 13 MB raw, 2.0 MB gzipped. A visitor only downloads the frames and game details they reach.
+- **The scrub:** both scenarios use the same demo names. The only links are to ESPN's image hosts, and there are no email addresses or GUIDs.
+- **In the browser:**
+  - The replay opens at 12:15 PM, with Thursday's game final and every Sunday game upcoming.
+  - Skip ahead goes into the live afternoon: games in Q3 with clocks and possession, scores moving and "5 live".
+  - An NFL game page shows the real last play, current drive, line score, box score, team stats and scoring plays.
+  - The end reads "Sun 11:10 PM · Final", with Skip ahead disabled.
+  - Mid-week shows week 13, with Thursday's game final.
+- **Fixed: Skip ahead overshot by a frame.** Frames are taken a second or so after each mark (1:30:01), so 30 minutes from 1:00:01 missed 1:30:00 and landed on 1:40. `skipAheadStart` now counts a step up to a minute short of the target as reaching it (`SKIP_LEEWAY_MS`), with a test. Four skips from the start now read 1:00, 1:30, 2:00 and 2:30.
+- **The default team, Audible Alchemists, is now a poor showcase.** By week 13 it's last at 3-9, out of the playoffs (0%), so its playoff odds and the trade analyzer's before and after odds read 0%. Of the teams on the playoff bubble, Pick Six Pack (team 4) fits best: 6-6 with 89.7% odds, a start/sit suggestion (+1.2), and a 110.9–84.4 win on game day. Sack Attack and Waiver Wire Wizards suggest +0.5. Gridiron Gnomes, Fumble Factory and Play Action Pros have nothing to suggest.
+
 ## Open questions
 
 - Which league and week to capture. The user's own league is the only one with cookies to hand, which is why the scrub matters.
