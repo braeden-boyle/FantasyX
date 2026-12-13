@@ -30,6 +30,12 @@ Add `?demo` to any page's URL to open it in the demo:
 
 `team` is one of the demo league's team ids: 1, 3–6 and 8–16. Any `demo` value other than `gameday` opens mid-week.
 
+### Hosting the demo
+
+`npm run build:demo` (from `frontend/`) builds a demo-only frontend for hosting with no backend. Every visit opens the demo, mid-week unless a demo link says otherwise. The import page and **Exit demo** are gone, so there's no way to try a real league. The build is in `frontend/dist/frontend/browser`.
+
+`vercel.json` at the repo root deploys this build to Vercel. To set it up, import the GitHub repository as a new Vercel project and leave **Root Directory** at the repository root. The file sets the install and build commands, the output folder, and the rewrite that serves `index.html` for every route, so deep links and demo links work. Every push to `main` then redeploys.
+
 ## Structure
 
 - `backend/` — ASP.NET Core Web API (.NET 8, C#) that proxies and maps ESPN's fantasy API.
