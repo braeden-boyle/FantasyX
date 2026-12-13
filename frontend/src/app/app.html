@@ -18,18 +18,24 @@
       @if (hasTeam()) {
         <app-settings-menu />
       }
-      <p-button
-        class="import-button"
-        [ariaLabel]="hasTeam() ? 'Change team' : 'Import'"
-        [label]="hasTeam() ? 'Change team' : 'Import'"
-        icon="pi pi-download"
-        [text]="true"
-        size="small"
-        (onClick)="goToImport()"
-      />
+      <!-- No importing from inside the demo: Exit demo, in its banner, is the way out. -->
+      @if (!demoActive()) {
+        <p-button
+          class="import-button"
+          [ariaLabel]="hasTeam() ? 'Change team' : 'Import'"
+          [label]="hasTeam() ? 'Change team' : 'Import'"
+          icon="pi pi-download"
+          [text]="true"
+          size="small"
+          (onClick)="goToImport()"
+        />
+      }
     </div>
   </nav>
 </header>
+@if (demoActive()) {
+  <app-demo-banner />
+}
 
 <!-- Held back while the last team is restored, so pages don't flash "No team imported yet". -->
 @if (restoring()) {

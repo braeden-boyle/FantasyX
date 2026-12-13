@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { notInDemo } from './services/demo-mode.service';
 import { ImportTeamComponent } from './components/import-team/import-team.component';
 import { LeagueComponent } from './components/league/league.component';
 import { MatchupComponent } from './components/matchup/matchup.component';
@@ -7,7 +8,8 @@ import { TeamDisplayComponent } from './components/team-display/team-display.com
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'import' },
-  { path: 'import', component: ImportTeamComponent },
+  // Closed while the demo is on: it's left by Exit demo, never by importing a real team from it.
+  { path: 'import', component: ImportTeamComponent, canActivate: [notInDemo] },
   { path: 'league', component: LeagueComponent },
   // The power rankings on their own page, for screens too narrow to show them beside the standings.
   { path: 'league/rankings', component: PowerRankingsPageComponent },
