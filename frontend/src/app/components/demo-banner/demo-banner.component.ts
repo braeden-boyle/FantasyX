@@ -12,13 +12,14 @@ import { ClockService } from '../../services/clock.service';
 import { DemoModeService } from '../../services/demo-mode.service';
 import { DEMO_SCENARIO_INFO } from '../../utils/demo';
 import { formatGameTime } from '../../utils/player-format';
+import { environment } from '../../../environments/environment';
 
 // How often the game clock is read again. The replay only steps once a minute, so this is just
 // how soon after a step the clock and Skip ahead catch up.
 const CLOCK_TICK_MS = 5 * 1000;
 
 // The strip under the header while the demo league is on: the scenario switch, the team picker,
-// the game-day replay's clock and controls, and Exit demo, the only way back to the import page. Below desktop width, all but the
+// the game-day replay's clock and controls, and Exit demo, the only way back to the import page (not in the demo-only build). Below desktop width, all but the
 // label, the switch and the clock move into a popover; on phones the clock does too.
 @Component({
   selector: 'app-demo-banner',
@@ -54,14 +55,16 @@ const CLOCK_TICK_MS = 5 * 1000;
           <ng-container *ngTemplateOutlet="controls" />
         </div>
         <div class="ml-auto flex items-center shrink-0">
-          <p-button
-            class="hidden lg:inline-flex"
-            label="Exit demo"
-            icon="pi pi-sign-out"
-            [text]="true"
-            size="small"
-            (onClick)="demo.exit()"
-          />
+          @if (canExit) {
+            <p-button
+              class="hidden lg:inline-flex"
+              label="Exit demo"
+              icon="pi pi-sign-out"
+              [text]="true"
+              size="small"
+              (onClick)="demo.exit()"
+            />
+          }
           <p-button
             class="lg:hidden"
             icon="pi pi-ellipsis-h"
@@ -81,7 +84,9 @@ const CLOCK_TICK_MS = 5 * 1000;
     <p-popover #popover ariaLabel="Demo options">
       <div class="flex flex-col gap-3 w-64 max-w-[calc(100vw-3rem)]">
         <ng-container *ngTemplateOutlet="controls" />
-        <p-button label="Exit demo" icon="pi pi-sign-out" [outlined]="true" size="small" (onClick)="demo.exit()" />
+        @if (canExit) {
+          <p-button label="Exit demo" icon="pi pi-sign-out" [outlined]="true" size="small" (onClick)="demo.exit()" />
+        }
       </div>
     </p-popover>
 
@@ -134,6 +139,8 @@ export class DemoBannerComponent {
   protected readonly demo = inject(DemoModeService);
   private readonly clock = inject(ClockService);
 
+  // The demo-only build has nowhere to exit to: no backend to import a real team from.
+  protected readonly canExit = !environment.demoOnly;
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 

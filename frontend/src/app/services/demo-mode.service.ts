@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import { Observable, catchError, forkJoin, map, of, shareReplay, switchMap, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { EspnApiService } from './espn-api.service';
 import { TeamStateService } from './team-state.service';
 import { DEMO_SCENARIOS, DemoFrame, DemoManifest, DemoScenario } from '../models/demo.model';
@@ -146,6 +147,16 @@ export class DemoModeService {
     return true;
   }
 
+  // Starts mid-week as its default team, as a bare ?demo link does: for the demo-only build, whose
+  // every visit opens the demo.
+  startDefault(): void {
+    const path = window.location.pathname;
+    this.follow(this.start('midweek'), {
+      toTeamPage: path === '/' || path === '/import',
+      error: 'Could not load the demo league.',
+    });
+  }
+
   // Picks the demo up where it was before a page load, if it was on: the same scenario and team,
   // with the clock and the game-day replay carried on. Returns whether there was a demo to resume.
   resumeLast(): boolean {
@@ -254,6 +265,7 @@ export class DemoModeService {
 }
 
 // Keeps a route closed while the demo is on, sending the visitor to My Team: for the import page,
-// so a real team is never imported from inside the demo. Exit demo leaves it first.
+// so a real team is never imported from inside the demo. Exit demo leaves it first. The demo-only
+// build has no backend to import from, so there it's always closed.
 export const notInDemo: CanActivateFn = () =>
-  inject(DemoModeService).active() ? inject(Router).parseUrl('/team') : true;
+  environment.demoOnly || inject(DemoModeService).active() ? inject(Router).parseUrl('/team') : true;
