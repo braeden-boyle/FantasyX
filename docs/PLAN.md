@@ -1767,6 +1767,15 @@ Sunday, Nov 1 wasn't recorded, so both scenarios were taken again from week 13, 
   - Sack Attack and Waiver Wire Wizards suggest +0.5. Gridiron Gnomes, Fumble Factory and Play Action Pros have nothing to suggest.
   - Set with `DEMO_TEAM_ID=4 npm run scrub:demo`. Only the two manifests changed; the other 1,282 files are byte-for-byte the same.
 
+## No importing from inside the demo (2026-12-13)
+
+The user's call: the demo is for visitors without a league, or who'd rather not use theirs, so it shouldn't lead into a real import. Leaving it is the way back to the import page.
+
+- **The banner's way out is now Exit demo** (`pi-sign-out`), in place of Import your own team. It still calls `DemoModeService.exit()`: it forgets the demo, clears the demo team and goes to the import page, with no banner or tabs.
+- **The header's Change team / Import button is hidden in the demo.**
+- **The import page is closed while the demo is on.** `notInDemo` (a `CanActivateFn` in `demo-mode.service.ts`) sends `/import` to `/team`. A reload on `/import` that resumes the demo moves to `/team` once the team is in, since the guard runs before the demo's team is.
+- So a real league is never imported while the demo's state is live. The interceptor still answers only league 0, as before.
+
 ## Open questions
 
 - Which league and week to capture. The user's own league is the only one with cookies to hand, which is why the scrub matters.

@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { Observable, catchError, forkJoin, map, of, shareReplay, switchMap, tap } from 'rxjs';
 import { EspnApiService } from './espn-api.service';
 import { TeamStateService } from './team-state.service';
@@ -116,7 +116,8 @@ export class DemoModeService {
     return this.reimport();
   }
 
-  // Leaves the demo for the import page, with no team imported. It's forgotten, so the next load
+  // Leaves the demo for the import page, with no team imported. The only way there from the demo:
+// a real team is never imported from inside it. It's forgotten, so the next load
   // brings back the user's own last team, if any.
   exit(): void {
     this.state.set(null);
@@ -201,7 +202,9 @@ export class DemoModeService {
     start.subscribe({
       next: () => {
         this.teamState.restoring.set(false);
-        if (options.toTeamPage) this.router.navigateByUrl('/team');
+        // A reload on the import page that resumes the demo moves off it, as the page is closed in
+        // the demo (notInDemo).
+        if (options.toTeamPage || this.router.url.startsWith('/import')) this.router.navigateByUrl('/team');
       },
       error: () => {
         this.state.set(null);
@@ -249,3 +252,8 @@ export class DemoModeService {
     return fixtures;
   }
 }
+
+// Keeps a route closed while the demo is on, sending the visitor to My Team: for the import page,
+// so a real team is never imported from inside the demo. Exit demo leaves it first.
+export const notInDemo: CanActivateFn = () =>
+  inject(DemoModeService).active() ? inject(Router).parseUrl('/team') : true;

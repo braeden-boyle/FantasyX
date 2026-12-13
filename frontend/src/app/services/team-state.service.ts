@@ -46,7 +46,8 @@ export class TeamStateService {
     this.importRequest.set(request);
     this.restoreError.set(null);
     // The demo league is remembered on its own (DemoModeService), so the user's own team still
-    // comes back once they leave it. Importing their own team leaves the demo for good.
+    // comes back once they leave it. Importing their own team (only possible once they've left the
+    // demo) forgets the saved demo for good.
     if (request.leagueId === DEMO_LEAGUE_ID) return;
     this.forgetLastDemo();
     this.writeLastImport({

@@ -18,7 +18,7 @@ import { formatGameTime } from '../../utils/player-format';
 const CLOCK_TICK_MS = 5 * 1000;
 
 // The strip under the header while the demo league is on: the scenario switch, the team picker,
-// the game-day replay's clock and controls, and the way out. Below desktop width, all but the
+// the game-day replay's clock and controls, and Exit demo, the only way back to the import page. Below desktop width, all but the
 // label, the switch and the clock move into a popover; on phones the clock does too.
 @Component({
   selector: 'app-demo-banner',
@@ -56,8 +56,8 @@ const CLOCK_TICK_MS = 5 * 1000;
         <div class="ml-auto flex items-center shrink-0">
           <p-button
             class="hidden lg:inline-flex"
-            label="Import your own team"
-            icon="pi pi-download"
+            label="Exit demo"
+            icon="pi pi-sign-out"
             [text]="true"
             size="small"
             (onClick)="demo.exit()"
@@ -81,7 +81,7 @@ const CLOCK_TICK_MS = 5 * 1000;
     <p-popover #popover ariaLabel="Demo options">
       <div class="flex flex-col gap-3 w-64 max-w-[calc(100vw-3rem)]">
         <ng-container *ngTemplateOutlet="controls" />
-        <p-button label="Import your own team" icon="pi pi-download" [outlined]="true" size="small" (onClick)="demo.exit()" />
+        <p-button label="Exit demo" icon="pi pi-sign-out" [outlined]="true" size="small" (onClick)="demo.exit()" />
       </div>
     </p-popover>
 

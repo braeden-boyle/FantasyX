@@ -9,7 +9,8 @@ const ESPN_API = `${environment.apiBaseUrl}/api/espn/`;
 
 // Answers the demo league's backend calls from its fixtures (see DemoModeService), so the demo
 // never reaches the backend or ESPN. Only requests for league DEMO_LEAGUE_ID are answered; anything
-// else, a real import started from the demo included, goes on to the backend as usual.
+// else goes on to the backend as usual. A real team is never imported from inside the demo (the
+// import page is closed until Exit demo), so a real league never meets demo data.
 export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const body = req.body as Record<string, unknown> | null;
   if (!req.url.startsWith(ESPN_API) || body?.['leagueId'] !== DEMO_LEAGUE_ID) {
