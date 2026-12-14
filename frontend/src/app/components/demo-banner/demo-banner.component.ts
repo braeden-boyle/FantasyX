@@ -7,9 +7,11 @@ import { ButtonModule } from 'primeng/button';
 import { PopoverModule } from 'primeng/popover';
 import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { TooltipModule } from 'primeng/tooltip';
 import { DemoScenario } from '../../models/demo.model';
 import { ClockService } from '../../services/clock.service';
 import { DemoModeService } from '../../services/demo-mode.service';
+import { DemoTutorialService } from '../../services/demo-tutorial.service';
 import { DEMO_SCENARIO_INFO } from '../../utils/demo';
 import { formatGameTime } from '../../utils/player-format';
 import { environment } from '../../../environments/environment';
@@ -19,12 +21,12 @@ import { environment } from '../../../environments/environment';
 const CLOCK_TICK_MS = 5 * 1000;
 
 // The strip under the header while the demo league is on: the scenario switch, the team picker,
-// the game-day replay's clock and controls, and Exit demo, the only way back to the import page (not in the demo-only build). Below desktop width, all but the
+// the game-day replay's clock and controls, the demo-only build's help button, and Exit demo, the only way back to the import page (not in the demo-only build). Below desktop width, all but the
 // label, the switch and the clock move into a popover; on phones the clock does too.
 @Component({
   selector: 'app-demo-banner',
   standalone: true,
-  imports: [NgTemplateOutlet, FormsModule, ButtonModule, PopoverModule, SelectModule, SelectButtonModule],
+  imports: [NgTemplateOutlet, FormsModule, ButtonModule, PopoverModule, SelectModule, SelectButtonModule, TooltipModule],
   template: `
     <div class="demo-banner">
       <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center gap-2 sm:gap-3">
@@ -55,6 +57,18 @@ const CLOCK_TICK_MS = 5 * 1000;
           <ng-container *ngTemplateOutlet="controls" />
         </div>
         <div class="ml-auto flex items-center shrink-0">
+          @if (tutorial.enabled) {
+            <p-button
+              icon="pi pi-question-circle"
+              [text]="true"
+              [rounded]="true"
+              size="small"
+              ariaLabel="How the demo works"
+              pTooltip="How the demo works"
+              tooltipPosition="bottom"
+              (onClick)="tutorial.open()"
+            />
+          }
           @if (canExit) {
             <p-button
               class="hidden lg:inline-flex"
@@ -138,6 +152,8 @@ const CLOCK_TICK_MS = 5 * 1000;
 export class DemoBannerComponent {
   protected readonly demo = inject(DemoModeService);
   private readonly clock = inject(ClockService);
+  // The demo-only build's help button reopens its welcome pop-up.
+  protected readonly tutorial = inject(DemoTutorialService);
 
   // The demo-only build has nowhere to exit to: no backend to import a real team from.
   protected readonly canExit = !environment.demoOnly;
