@@ -9,11 +9,13 @@ import { TeamStateService } from './services/team-state.service';
 import { SettingsMenuComponent } from './components/settings-menu/settings-menu.component';
 import { DemoBannerComponent } from './components/demo-banner/demo-banner.component';
 import { DemoModeService } from './services/demo-mode.service';
+import { DemoTutorialComponent } from './components/demo-tutorial/demo-tutorial.component';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, TabsModule, ButtonModule, ProgressSpinnerModule, SettingsMenuComponent, DemoBannerComponent],
+  imports: [RouterOutlet, TabsModule, ButtonModule, ProgressSpinnerModule, SettingsMenuComponent, DemoBannerComponent, DemoTutorialComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -28,6 +30,8 @@ export class App {
   protected readonly restoring = this.teamState.restoring;
   // The demo banner shows while the demo league is the imported one.
   protected readonly demoActive = inject(DemoModeService).active;
+  // The welcome pop-up, in the demo-only build only.
+  protected readonly demoOnly = environment.demoOnly;
 
   // The header supplies the bottom rule, so the tab list drops its own border and background.
   protected readonly tabsTokens = { tablist: { background: 'transparent', borderWidth: '0' } };

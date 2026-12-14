@@ -51,7 +51,8 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": { "buildTarget": "frontend:build:production" },
-            "development": { "buildTarget": "frontend:build:development" }
+            "development": { "buildTarget": "frontend:build:development" },
+            "demo": { "buildTarget": "frontend:build:development,demo" }
           },
           "defaultConfiguration": "development"
         },

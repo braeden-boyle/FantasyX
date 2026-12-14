@@ -32,7 +32,7 @@ Add `?demo` to any page's URL to open it in the demo:
 
 ### Hosting the demo
 
-`npm run build:demo` (from `frontend/`) builds a demo-only frontend for hosting with no backend. Every visit opens the demo, mid-week unless a demo link says otherwise. The import page and **Exit demo** are gone, so there's no way to try a real league. The build is in `frontend/dist/frontend/browser`.
+`npm run build:demo` (from `frontend/`) builds a demo-only frontend for hosting with no backend. Every visit opens the demo, mid-week unless a demo link says otherwise. The import page and **Exit demo** are gone, so there's no way to try a real league. A visitor's first visit opens a short welcome pop-up on what the site is and how to drive the demo; the **?** button in the demo banner opens it again. The build is in `frontend/dist/frontend/browser`. `npm run start:demo` serves the same build locally.
 
 `vercel.json` at the repo root deploys this build to Vercel. To set it up, import the GitHub repository as a new Vercel project and leave **Root Directory** at the repository root. The file sets the install and build commands, the output folder, and the rewrite that serves `index.html` for every route, so deep links and demo links work. Every push to `main` then redeploys.
 
