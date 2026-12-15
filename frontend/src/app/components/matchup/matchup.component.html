@@ -112,8 +112,15 @@
               [routerLink]="teamLink(side.team.teamId)"
               [attr.title]="'View ' + side.team.name + ' roster'"
             >
-              <app-team-logo [logoUrl]="side.logoUrl" [abbrev]="side.team.abbrev" size="xlarge" />
-              <div class="flex flex-col min-w-0" [class.items-end]="isRight">
+              <!-- Phones get a smaller logo, beside the score with the name below (see the stylesheet).
+                   Wrappers, since the logo's own display would override "hidden". -->
+              <span class="team-logo-cell inline-flex sm:hidden">
+                <app-team-logo [logoUrl]="side.logoUrl" [abbrev]="side.team.abbrev" size="large" />
+              </span>
+              <span class="team-logo-cell hidden sm:inline-flex">
+                <app-team-logo [logoUrl]="side.logoUrl" [abbrev]="side.team.abbrev" size="xlarge" />
+              </span>
+              <div class="team-info flex flex-col min-w-0" [class.items-end]="isRight">
                 <span class="team-name truncate">{{ side.team.name }}</span>
                 <span class="text-xs text-surface-500">{{ record(side) }}</span>
                 @if (isLeading(side, other)) {
