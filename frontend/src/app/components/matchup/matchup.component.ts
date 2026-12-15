@@ -403,7 +403,7 @@ export class MatchupComponent {
       phase === 'live' ? (player.gameDetail ?? 'Live') : null,
       this.opponentLabel(player),
       phase === 'upcoming' ? formatGameTime(player.gameTimeUtc) : null,
-      phase === 'live' || phase === 'final' ? (player.statLine ?? (phase === 'final' ? 'Final' : null)) : null,
+      phase === 'final' ? 'Final' : null,
     ];
     return parts.filter((part) => part).join(' · ');
   }
