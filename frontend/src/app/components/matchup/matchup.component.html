@@ -299,8 +299,8 @@
               />
             }
           </div>
-          <!-- Kickoff until the game starts, then the stat line; a live game leads with a pulsing dot and the clock,
-               with its stat line on the next line. -->
+          <!-- Kickoff until the game starts; a live game leads with a pulsing dot and the clock, a finished one ends
+               with "Final". From kickoff on, the stat line sits on the next line. -->
           @let phase = gamePhase(player);
           <span class="text-xs sm:text-sm text-surface-500 truncate max-w-full" [attr.title]="gameLine(player)">
             @if (phase === 'live') {
@@ -319,15 +319,15 @@
               <!-- On phones the kickoff gets its own line below, so the opponent isn't cut off. -->
               <span class="hidden sm:inline">{{ formatGameTime(player.gameTimeUtc) }}</span>
             } @else if (phase === 'final') {
-              · {{ player.statLine ?? 'Final' }}
+              · Final
             }
           </span>
           @if (phase === 'upcoming' && player.gameTimeUtc) {
             <span class="sm:hidden text-xs text-surface-500 truncate max-w-full">{{ formatGameTime(player.gameTimeUtc) }}</span>
           }
-          <!-- While the game is live, the stat line gets a line of its own so it isn't cut off. -->
-          @if (phase === 'live' && player.statLine) {
-            <span class="text-xs sm:text-sm text-surface-500 truncate max-w-full">{{ player.statLine }}</span>
+          <!-- Once the game kicks off, the stat line gets a line of its own so it isn't cut off, and keeps it after the final whistle. -->
+          @if (phase !== 'upcoming' && player.statLine) {
+            <span class="text-xs sm:text-sm text-surface-500 truncate max-w-full" [attr.title]="player.statLine">{{ player.statLine }}</span>
           }
         </div>
         <div class="flex flex-col shrink-0" [class.items-end]="!right" [class.items-start]="right">
