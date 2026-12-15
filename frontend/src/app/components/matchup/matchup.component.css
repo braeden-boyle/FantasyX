@@ -2,6 +2,11 @@
   display: block;
 }
 
+/* Refresh sits under the title; pulled left by the small text button's padding so its icon lines up with it. */
+.refresh-button {
+  margin-inline-start: -10px;
+}
+
 /* Right-hand sides mirror the left, so each row reads outward from the slot column. */
 .side-right {
   flex-direction: row-reverse;

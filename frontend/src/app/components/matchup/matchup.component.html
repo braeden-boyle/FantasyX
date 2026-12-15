@@ -4,75 +4,82 @@
   </div>
 } @else {
   @let m = matchup();
-  <div class="max-w-6xl mx-auto mt-10 p-4 flex flex-col gap-6">
-    <!-- On narrow screens the Refresh button wraps below the title rather than squeezing it. -->
-    <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-      <div class="flex flex-col gap-2">
+  <!-- Less space above the title than other pages, so the scoreboard sits higher. -->
+  <div class="max-w-6xl mx-auto px-4 pt-2 pb-4 flex flex-col gap-6">
+    <!-- The title, Refresh under it, and the fantasy scoreboard sit closer together than the rest of the page. -->
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-col items-start">
         <h1 class="text-2xl font-semibold whitespace-nowrap">
           Matchup
           @if (m?.scoringPeriod) {
             <span class="text-surface-500 font-normal">· Week {{ m!.scoringPeriod }}</span>
           }
         </h1>
-        @if (m?.leagueName) {
-          <p-chip [label]="m!.leagueName" icon="pi pi-trophy" class="w-fit" />
+        <!-- Pulled left so its icon lines up with the title despite the text button's padding. -->
+        <p-button
+          label="Refresh Matchup Data"
+          class="refresh-button whitespace-nowrap"
+          icon="pi pi-refresh"
+          [text]="true"
+          size="small"
+          [loading]="refreshing()"
+          (onClick)="refresh()"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        @if (weekMatchups().length > 1) {
+          <h2 id="fantasy-scoreboard-heading" class="flex items-center gap-1.5 text-sm font-medium">
+            <i class="pi pi-trophy text-xs text-[var(--p-primary-color)]" aria-hidden="true"></i>Fantasy Scores
+          </h2>
+        }
+
+        <!-- Every matchup this week: arrows step through them, and the strip scrolls to pick one. -->
+        @if (weekMatchups().length > 1) {
+          <nav class="switcher" aria-labelledby="fantasy-scoreboard-heading">
+            <p-button
+              icon="pi pi-chevron-left"
+              [text]="true"
+              [rounded]="true"
+              ariaLabel="Previous matchup"
+              [disabled]="!previousMatchup()"
+              (onClick)="goToMatchup(previousMatchup())"
+            />
+            <div #switcher class="switcher-track">
+              @for (wm of weekMatchups(); track wm.home.teamId) {
+                <a
+                  class="switcher-chip"
+                  [class.switcher-chip-mine]="isMyMatchup(wm)"
+                  [routerLink]="matchupLink(wm)"
+                  [attr.aria-current]="isCurrentMatchup(wm) ? 'page' : null"
+                  [attr.aria-label]="(teamSide(wm.away.teamId)?.team?.name ?? 'Team ' + wm.away.teamId) + ' vs ' + (teamSide(wm.home.teamId)?.team?.name ?? 'Team ' + wm.home.teamId)"
+                >
+                  @for (side of [wm.away, wm.home]; track side.teamId) {
+                    @let t = teamSide(side.teamId);
+                    @let opponent = side === wm.home ? wm.away : wm.home;
+                    <span class="switcher-side">
+                      <app-team-logo [logoUrl]="t?.logoUrl ?? null" [abbrev]="t?.team?.abbrev ?? ''" />
+                      <span class="truncate flex-1">{{ t?.team?.abbrev || 'Team ' + side.teamId }}</span>
+                      <span class="tabular-nums" [class.font-semibold]="side.points > opponent.points">
+                        {{ side.points | number: '1.1-1' }}
+                      </span>
+                    </span>
+                  }
+                </a>
+              }
+            </div>
+            <p-button
+              icon="pi pi-chevron-right"
+              [text]="true"
+              [rounded]="true"
+              ariaLabel="Next matchup"
+              [disabled]="!nextMatchup()"
+              (onClick)="goToMatchup(nextMatchup())"
+            />
+          </nav>
         }
       </div>
-      <p-button
-        label="Refresh Matchup Data"
-        class="whitespace-nowrap"
-        icon="pi pi-refresh"
-        [text]="true"
-        size="small"
-        [loading]="refreshing()"
-        (onClick)="refresh()"
-      />
     </div>
-
-    <!-- Every matchup this week: arrows step through them, and the strip scrolls to pick one. -->
-    @if (weekMatchups().length > 1) {
-      <nav class="switcher" aria-label="This week's matchups">
-        <p-button
-          icon="pi pi-chevron-left"
-          [text]="true"
-          [rounded]="true"
-          ariaLabel="Previous matchup"
-          [disabled]="!previousMatchup()"
-          (onClick)="goToMatchup(previousMatchup())"
-        />
-        <div #switcher class="switcher-track">
-          @for (wm of weekMatchups(); track wm.home.teamId) {
-            <a
-              class="switcher-chip"
-              [class.switcher-chip-mine]="isMyMatchup(wm)"
-              [routerLink]="matchupLink(wm)"
-              [attr.aria-current]="isCurrentMatchup(wm) ? 'page' : null"
-              [attr.aria-label]="(teamSide(wm.away.teamId)?.team?.name ?? 'Team ' + wm.away.teamId) + ' vs ' + (teamSide(wm.home.teamId)?.team?.name ?? 'Team ' + wm.home.teamId)"
-            >
-              @for (side of [wm.away, wm.home]; track side.teamId) {
-                @let t = teamSide(side.teamId);
-                @let opponent = side === wm.home ? wm.away : wm.home;
-                <span class="switcher-side">
-                  <app-team-logo [logoUrl]="t?.logoUrl ?? null" [abbrev]="t?.team?.abbrev ?? ''" />
-                  <span class="truncate flex-1">{{ t?.team?.abbrev || 'Team ' + side.teamId }}</span>
-                  <span class="tabular-nums" [class.font-semibold]="side.points > opponent.points">
-                    {{ side.points | number: '1.1-1' }}
-                  </span>
-                </span>
-              }
-            </a>
-          }
-        </div>
-        <p-button
-          icon="pi pi-chevron-right"
-          [text]="true"
-          [rounded]="true"
-          ariaLabel="Next matchup"
-          [disabled]="!nextMatchup()"
-          (onClick)="goToMatchup(nextMatchup())"
-        />
-      </nav>
-    }
 
     <!-- The NFL week's games, each counting this matchup's starters in it. Opens the game's page. -->
     @if (nflGames().length) {
@@ -105,7 +112,6 @@
              tile that opens that team's roster. -->
         <div class="scoreboard">
           @for (side of [m.team, opp]; track side.team.teamId; let isRight = $last) {
-            @let other = isRight ? m.team : opp;
             <a
               class="scoreboard-side"
               [class.side-right]="isRight"
@@ -123,9 +129,6 @@
               <div class="team-info flex flex-col min-w-0" [class.items-end]="isRight">
                 <span class="team-name truncate">{{ side.team.name }}</span>
                 <span class="text-xs text-surface-500">{{ record(side) }}</span>
-                @if (isLeading(side, other)) {
-                  <p-tag severity="success" value="Leading" class="mt-1 w-fit" />
-                }
               </div>
               <div class="scoreboard-score" [class.items-start]="isRight">
                 <!-- Both scores are bold; the projection under it stays at normal weight, unlabelled to save room. -->
@@ -283,7 +286,8 @@
               />
             }
           </div>
-          <!-- Kickoff until the game starts, then the stat line; a live game leads with a pulsing dot and the clock. -->
+          <!-- Kickoff until the game starts, then the stat line; a live game leads with a pulsing dot and the clock,
+               with its stat line on the next line. -->
           @let phase = gamePhase(player);
           <span class="text-xs sm:text-sm text-surface-500 truncate max-w-full" [attr.title]="gameLine(player)">
             @if (phase === 'live') {
@@ -301,16 +305,16 @@
             @if (phase === 'upcoming') {
               <!-- On phones the kickoff gets its own line below, so the opponent isn't cut off. -->
               <span class="hidden sm:inline">{{ formatGameTime(player.gameTimeUtc) }}</span>
-            } @else if (phase === 'live' || phase === 'final') {
-              @if (player.statLine) {
-                · {{ player.statLine }}
-              } @else if (phase === 'final') {
-                · Final
-              }
+            } @else if (phase === 'final') {
+              · {{ player.statLine ?? 'Final' }}
             }
           </span>
           @if (phase === 'upcoming' && player.gameTimeUtc) {
             <span class="sm:hidden text-xs text-surface-500 truncate max-w-full">{{ formatGameTime(player.gameTimeUtc) }}</span>
+          }
+          <!-- While the game is live, the stat line gets a line of its own so it isn't cut off. -->
+          @if (phase === 'live' && player.statLine) {
+            <span class="text-xs sm:text-sm text-surface-500 truncate max-w-full">{{ player.statLine }}</span>
           }
         </div>
         <div class="flex flex-col shrink-0" [class.items-end]="!right" [class.items-start]="right">

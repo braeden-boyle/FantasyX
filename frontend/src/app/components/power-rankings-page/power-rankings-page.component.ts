@@ -19,7 +19,7 @@ import { PowerRankingsComponent } from '../power-rankings/power-rankings.compone
         No team imported yet. <a routerLink="/import" class="text-primary-600 underline">Go import one</a>.
       </div>
     } @else {
-      <div class="max-w-xl mx-auto mt-10 p-4 flex flex-col gap-4">
+      <div class="max-w-xl mx-auto px-4 pt-2 pb-4 flex flex-col gap-4">
         <a routerLink="/league" class="text-primary-600 underline text-sm w-fit">
           <i class="pi pi-arrow-left text-xs"></i> Back to League
         </a>

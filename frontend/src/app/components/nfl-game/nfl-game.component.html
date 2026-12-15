@@ -3,7 +3,7 @@
     No team imported yet. <a routerLink="/import" class="text-primary-600 underline">Go import one</a>.
   </div>
 } @else {
-  <div class="max-w-6xl mx-auto mt-10 p-4 flex flex-col gap-6">
+  <div class="max-w-6xl mx-auto px-4 pt-2 pb-4 flex flex-col gap-6">
     @if (stripGames().length) {
       <app-nfl-games-strip
         [games]="stripGames()"

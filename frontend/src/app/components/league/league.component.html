@@ -14,8 +14,8 @@
   </div>
 } @else if (league()) {
   @let l = league()!;
-  <div class="max-w-6xl mx-auto mt-10 p-4 flex flex-col gap-6">
-    <div class="flex flex-col gap-2">
+  <div class="max-w-6xl mx-auto px-4 pt-2 pb-4 flex flex-col gap-6">
+    <div class="page-header flex flex-col gap-1">
       <h1 class="text-2xl font-semibold">League</h1>
       @if (l.leagueName) {
         <p-chip [label]="l.leagueName" icon="pi pi-trophy" class="w-fit" />
@@ -37,7 +37,7 @@
         </div>
       </div>
       <!-- Scrolls sideways on narrow screens, with the seed and team pinned. -->
-      <p-table [value]="l.standings" styleClass="p-datatable-sm" [scrollable]="true" [tableStyle]="{ 'min-width': '40rem' }">
+      <p-table [value]="l.standings" styleClass="p-datatable-sm rounded-table" [scrollable]="true" [tableStyle]="{ 'min-width': '40rem' }">
         <ng-template pTemplate="header">
           <tr>
             <th pFrozenColumn>#</th>

@@ -12,7 +12,7 @@ import { TagModule } from 'primeng/tag';
   standalone: true,
   imports: [RouterOutlet, TabsModule, TagModule],
   template: `
-    <div class="max-w-4xl mx-auto mt-6 px-4">
+    <div class="max-w-4xl mx-auto pt-2 px-4">
       <p-tabs [value]="active()" (valueChange)="navigate($event)" [dt]="tabsTokens">
         <p-tablist>
           @for (tool of tools; track tool.route) {
