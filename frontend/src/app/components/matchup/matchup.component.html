@@ -140,9 +140,6 @@
                     ><span class="sr-only">Projected </span>{{ projected | number: '1.1-1' }}</span
                   >
                 }
-                @if (startersProgress(side); as progress) {
-                  <span class="text-xs text-surface-500 whitespace-nowrap">{{ progress }}</span>
-                }
               </div>
             </a>
           }
@@ -196,7 +193,10 @@
             } @else {
               <p-skeleton height="0.75rem" borderRadius="999px" />
             }
+            <ng-container *ngTemplateOutlet="startersProgressRow; context: { $implicit: [m.team, opp] }" />
           </section>
+        } @else {
+          <ng-container *ngTemplateOutlet="startersProgressRow; context: { $implicit: [m.team, opp] }" />
         }
 
         <section>
@@ -247,6 +247,19 @@
       }
     }
   </div>
+
+  <!-- How far along each side's starters are: "4 to play · 2 live · 3 done". -->
+  <ng-template #startersProgressRow let-sides>
+    <div class="flex justify-between gap-4 text-xs text-surface-500">
+      @for (side of sides; track side.team.teamId; let isRight = $last) {
+        <span [class.text-right]="isRight">
+          @if (startersProgress(side); as progress) {
+            <span class="font-medium">{{ side.team.abbrev }}</span> {{ progress }}
+          }
+        </span>
+      }
+    </div>
+  </ng-template>
 
   <!-- One side of a head-to-head row; the right-hand side is mirrored. -->
   <ng-template #playerCell let-player let-right="right">
