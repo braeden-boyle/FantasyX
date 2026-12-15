@@ -394,6 +394,10 @@ export interface PlayerGame {
   points: number | null;
   statLine: string[] | null;
   scoringBreakdown: ScoringLine[] | null;
+  // Only in the demo's game-day replay, for this week's game: the matchup's compact stat summary
+  // ("5 REC, 84 YD"), null with none, standing in for statLine and scoringBreakdown, which a replay
+  // step doesn't have. Never sent by the backend.
+  statSummary?: string | null;
 }
 
 export interface PlayerDetail {
