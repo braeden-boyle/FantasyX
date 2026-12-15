@@ -12,6 +12,43 @@
   outline-offset: -2px;
 }
 
+/* A player's name stays on one line, ending in an ellipsis past the cap phones set below. */
+.player-name {
+  white-space: nowrap;
+}
+
+/* On phones the slot is small and tight against the player, leaving room for the headshot and the
+   name on one line. The D/ST shield sizes itself with an inline style, so its size needs !important. */
+@media (max-width: 639.98px) {
+  .roster-avatar ::ng-deep .p-avatar,
+  .roster-avatar ::ng-deep svg {
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+
+  .slot-cell {
+    width: 1%;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    padding-right: 0.25rem !important;
+  }
+
+  .player-cell {
+    padding-left: 0.25rem !important;
+  }
+
+  .player-name {
+    max-width: 9rem;
+  }
+}
+
+/* The status tag beside a name on phones, compact to fit on the name's line. */
+:host ::ng-deep .status-tag {
+  font-size: 0.6875rem;
+  padding: 0 0.375rem;
+  line-height: 1.25rem;
+}
+
 /* The start/sit hint: a one-line link to the Advice page's suggested changes. */
 .lineup-hint {
   display: flex;

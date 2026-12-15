@@ -57,9 +57,11 @@
 }
 
 /* Frozen cells need an opaque background so the scrolling columns don't show through them, so
-   the (translucent) row highlights are layered over the row background there. */
+   the (translucent) row highlights are layered over the row background there. They also need a
+   z-index, or positioned content in the scrolling cells paints over them. */
 :host ::ng-deep .p-datatable-frozen-column {
   background: var(--p-datatable-row-background);
+  z-index: 1;
 }
 
 .team-row-mine > td.p-datatable-frozen-column {

@@ -18,6 +18,7 @@ import { MIN_GAIN, forPosition, rankSuggestions } from '../../utils/waivers';
 import { PlayerAvatarComponent } from '../player-avatar/player-avatar.component';
 import { DrawerPlayer, PlayerDetailDrawerComponent } from '../player-detail-drawer/player-detail-drawer.component';
 import { ProjectionSourceComponent } from '../projection-source/projection-source.component';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 const ALL = 'ALL';
 
@@ -29,6 +30,7 @@ const WEEK_GAIN_SHOWN = 0.05;
   selector: 'app-waivers',
   standalone: true,
   imports: [
+    ShortNamePipe,
     CommonModule,
     FormsModule,
     RouterLink,

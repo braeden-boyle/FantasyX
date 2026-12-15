@@ -20,6 +20,21 @@ body {
   object-fit: cover;
 }
 
+/* A player's name in a list, table or card: smaller on phones, so more of it fits, and bold to stay
+   legible at that size. Headings (the player drawer's, the matchup modal's) and names inside
+   sentences keep their size. player-name-size is the size alone, for figures beside a name (the
+   matchup's points), which bold only to mark the leader. */
+@media (max-width: 639.98px) {
+  .player-name-text,
+  .player-name-size {
+    font-size: 0.8125rem;
+  }
+
+  .player-name-text {
+    font-weight: 600;
+  }
+}
+
 /* A game in progress: a pulsing red dot, shared by the matchup view, the NFL games strip and the game
    page. Truncated lines clip anything outside them, so the start margin and the baseline offset
    (which centres the dot in the line) leave room for the pulse on every side. */

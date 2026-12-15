@@ -90,7 +90,22 @@
           </p>
         }
 
-        <!-- Scrolls sideways on narrow screens, with the rank and player pinned. -->
+        <!-- Phones show one column beside the player, picked here; wider screens show them all. -->
+        <div class="flex items-center gap-2 sm:hidden">
+          <label for="shown-stat" class="text-sm text-surface-500">Show</label>
+          <p-select
+            inputId="shown-stat"
+            [options]="statOptions()"
+            [ngModel]="shownStat()"
+            (ngModelChange)="setShownStat($event)"
+            optionLabel="label"
+            optionValue="value"
+            size="small"
+            styleClass="flex-1"
+          />
+        </div>
+
+        <!-- Scrolls sideways on mid-size screens, with the rank and player pinned. -->
         <p-table
           [value]="rows()"
           [paginator]="rows().length > pageSize"
@@ -99,7 +114,7 @@
           (firstChange)="first.set($event)"
           [pageLinks]="3"
           [scrollable]="true"
-          [tableStyle]="{ 'min-width': '54rem' }"
+          tableStyleClass="rankings-table"
           styleClass="p-datatable-sm"
           dataKey="playerId"
         >
@@ -122,12 +137,12 @@
                 </button>
               </th>
               @if (r.horizon === 'week') {
-                <th [attr.aria-sort]="ariaSort('opponent')">
+                <th [class.phone-hidden]="shownStat() !== 'opponent'" [attr.aria-sort]="ariaSort('opponent')">
                   <button type="button" class="sort-button" (click)="sortBy('opponent')">
                     Opp <i [class]="sortIcon('opponent')" aria-hidden="true"></i>
                   </button>
                 </th>
-                <th [attr.aria-sort]="ariaSort('matchup')">
+                <th [class.phone-hidden]="shownStat() !== 'matchup'" [attr.aria-sort]="ariaSort('matchup')">
                   <button
                     type="button"
                     class="sort-button"
@@ -138,7 +153,7 @@
                     Matchup <i [class]="sortIcon('matchup')" aria-hidden="true"></i>
                   </button>
                 </th>
-                <th class="!text-right" [attr.aria-sort]="ariaSort('weekProjected')">
+                <th class="!text-right" [class.phone-hidden]="shownStat() !== 'weekProjected'" [attr.aria-sort]="ariaSort('weekProjected')">
                   <button
                     type="button"
                     class="sort-button ml-auto"
@@ -149,7 +164,7 @@
                     Proj <i [class]="sortIcon('weekProjected')" aria-hidden="true"></i>
                   </button>
                 </th>
-                <th class="!text-right" [attr.aria-sort]="ariaSort('weekPoints')">
+                <th class="!text-right" [class.phone-hidden]="shownStat() !== 'weekPoints'" [attr.aria-sort]="ariaSort('weekPoints')">
                   <button
                     type="button"
                     class="sort-button ml-auto"
@@ -160,7 +175,7 @@
                     Pts <i [class]="sortIcon('weekPoints')" aria-hidden="true"></i>
                   </button>
                 </th>
-                <th class="!text-right" [attr.aria-sort]="ariaSort('seasonAverage')">
+                <th class="!text-right" [class.phone-hidden]="shownStat() !== 'seasonAverage'" [attr.aria-sort]="ariaSort('seasonAverage')">
                   <button
                     type="button"
                     class="sort-button ml-auto"
@@ -171,7 +186,7 @@
                     Avg <i [class]="sortIcon('seasonAverage')" aria-hidden="true"></i>
                   </button>
                 </th>
-                <th class="!text-right" [attr.aria-sort]="ariaSort('value')">
+                <th class="!text-right" [class.phone-hidden]="shownStat() !== 'value'" [attr.aria-sort]="ariaSort('value')">
                   <button
                     type="button"
                     class="sort-button ml-auto"
@@ -183,7 +198,7 @@
                   </button>
                 </th>
               } @else {
-                <th [attr.aria-sort]="ariaSort('restOfSeasonSchedule')">
+                <th [class.phone-hidden]="shownStat() !== 'restOfSeasonSchedule'" [attr.aria-sort]="ariaSort('restOfSeasonSchedule')">
                   <button
                     type="button"
                     class="sort-button"
@@ -195,7 +210,7 @@
                   </button>
                 </th>
                 @if (r.playoffWeeks.length) {
-                  <th [attr.aria-sort]="ariaSort('playoffSchedule')">
+                  <th [class.phone-hidden]="shownStat() !== 'playoffSchedule'" [attr.aria-sort]="ariaSort('playoffSchedule')">
                     <button
                       type="button"
                       class="sort-button"
@@ -207,7 +222,7 @@
                     </button>
                   </th>
                 }
-                <th class="!text-right" [attr.aria-sort]="ariaSort('restOfSeason')">
+                <th class="!text-right" [class.phone-hidden]="shownStat() !== 'restOfSeason'" [attr.aria-sort]="ariaSort('restOfSeason')">
                   <button
                     type="button"
                     class="sort-button ml-auto"
@@ -218,7 +233,7 @@
                     ROS <i [class]="sortIcon('restOfSeason')" aria-hidden="true"></i>
                   </button>
                 </th>
-                <th class="!text-right" [attr.aria-sort]="ariaSort('value')">
+                <th class="!text-right" [class.phone-hidden]="shownStat() !== 'value'" [attr.aria-sort]="ariaSort('value')">
                   <button
                     type="button"
                     class="sort-button ml-auto"
@@ -229,7 +244,7 @@
                     Value <i [class]="sortIcon('value')" aria-hidden="true"></i>
                   </button>
                 </th>
-                <th class="!text-right" [attr.aria-sort]="ariaSort('seasonAverage')">
+                <th class="!text-right" [class.phone-hidden]="shownStat() !== 'seasonAverage'" [attr.aria-sort]="ariaSort('seasonAverage')">
                   <button
                     type="button"
                     class="sort-button ml-auto"
@@ -241,7 +256,7 @@
                   </button>
                 </th>
               }
-              <th [attr.aria-sort]="ariaSort('team')">
+              <th [class.phone-hidden]="shownStat() !== 'team'" [attr.aria-sort]="ariaSort('team')">
                 <button type="button" class="sort-button" (click)="sortBy('team')">
                   Team <i [class]="sortIcon('team')" aria-hidden="true"></i>
                 </button>
@@ -266,7 +281,7 @@
                   <span class="hidden sm:inline-flex"><app-player-avatar [player]="p" size="large" /></span>
                   <div class="flex flex-col min-w-0">
                     <span class="flex items-center gap-1.5">
-                      <span class="truncate" [class.font-semibold]="isMine(p)">{{ p.fullName }}</span>
+                      <span class="player-name-text truncate" [class.font-semibold]="isMine(p)"><span class="sm:hidden">{{ p | shortName }}</span><span class="hidden sm:inline">{{ p.fullName }}</span></span>
                       @if (p.injuryStatus && p.injuryStatus !== 'ACTIVE') {
                         <p-tag
                           [severity]="statusSeverity(p.injuryStatus)"
@@ -282,21 +297,21 @@
                 </div>
               </td>
               @if (r.horizon === 'week') {
-                <td class="whitespace-nowrap">
+                <td class="whitespace-nowrap" [class.phone-hidden]="shownStat() !== 'opponent'">
                   @if (p.game; as g) {
                     {{ g.isHome ? 'vs' : '@' }} {{ g.opponent }}
                   } @else {
                     <span class="text-surface-500">BYE</span>
                   }
                 </td>
-                <td>
+                <td [class.phone-hidden]="shownStat() !== 'matchup'">
                   @if (p.game?.opponentPositionRank; as rank) {
                     <p-rating [ngModel]="matchupStars(rank)" [readonly]="true" [stars]="5" [pTooltip]="'Opponent ranks ' + rank + ' of 32 against ' + p.position + ' (1 is toughest).'" />
                   }
                 </td>
-                <td class="!text-right tabular-nums">{{ p.weekProjected | number: '1.1-1' }}</td>
-                <td class="!text-right tabular-nums">{{ p.weekPoints | number: '1.1-1' }}</td>
-                <td class="!text-right tabular-nums">
+                <td class="!text-right tabular-nums" [class.phone-hidden]="shownStat() !== 'weekProjected'">{{ p.weekProjected | number: '1.1-1' }}</td>
+                <td class="!text-right tabular-nums" [class.phone-hidden]="shownStat() !== 'weekPoints'">{{ p.weekPoints | number: '1.1-1' }}</td>
+                <td [class.phone-hidden]="shownStat() !== 'seasonAverage'" class="!text-right tabular-nums">
                   @if (p.seasonAverage !== null) {
                     <span [pTooltip]="(p.seasonPoints | number: '1.1-1') + ' pts in ' + p.gamesPlayed + (p.gamesPlayed === 1 ? ' game' : ' games')">
                       {{ p.seasonAverage | number: '1.1-1' }}
@@ -305,9 +320,9 @@
                     <span class="text-surface-500">—</span>
                   }
                 </td>
-                <td class="!text-right tabular-nums font-medium">{{ signed(p.value) }}</td>
+                <td [class.phone-hidden]="shownStat() !== 'value'" class="!text-right tabular-nums font-medium">{{ signed(p.value) }}</td>
               } @else {
-                <td>
+                <td [class.phone-hidden]="shownStat() !== 'restOfSeasonSchedule'">
                   @if (p.restOfSeasonSchedule !== null) {
                     <p-rating [ngModel]="matchupStars(p.restOfSeasonSchedule)" [readonly]="true" [stars]="5" [pTooltip]="scheduleLabel(p.restOfSeasonSchedule)" />
                   } @else {
@@ -315,7 +330,7 @@
                   }
                 </td>
                 @if (r.playoffWeeks.length) {
-                  <td>
+                  <td [class.phone-hidden]="shownStat() !== 'playoffSchedule'">
                     @if (p.playoffSchedule !== null) {
                       <p-rating [ngModel]="matchupStars(p.playoffSchedule)" [readonly]="true" [stars]="5" [pTooltip]="scheduleLabel(p.playoffSchedule)" />
                     } @else {
@@ -323,9 +338,9 @@
                     }
                   </td>
                 }
-                <td class="!text-right tabular-nums">{{ p.restOfSeason | number: '1.1-1' }}</td>
-                <td class="!text-right tabular-nums font-medium">{{ signed(p.value) }}</td>
-                <td class="!text-right tabular-nums">
+                <td class="!text-right tabular-nums" [class.phone-hidden]="shownStat() !== 'restOfSeason'">{{ p.restOfSeason | number: '1.1-1' }}</td>
+                <td [class.phone-hidden]="shownStat() !== 'value'" class="!text-right tabular-nums font-medium">{{ signed(p.value) }}</td>
+                <td [class.phone-hidden]="shownStat() !== 'seasonAverage'" class="!text-right tabular-nums">
                   @if (p.seasonAverage !== null) {
                     <span [pTooltip]="(p.seasonPoints | number: '1.1-1') + ' pts in ' + p.gamesPlayed + (p.gamesPlayed === 1 ? ' game' : ' games')">
                       {{ p.seasonAverage | number: '1.1-1' }}
@@ -335,7 +350,7 @@
                   }
                 </td>
               }
-              <td>
+              <td [class.phone-hidden]="shownStat() !== 'team'">
                 @if (t) {
                   <span class="flex items-center gap-2" [pTooltip]="t.name">
                     <app-team-logo [logoUrl]="t.logoUrl" [abbrev]="t.abbrev" />

@@ -172,9 +172,11 @@
   background: var(--p-red-500);
 }
 
+/* The slot column is only as wide as its longest label (FLEX, or RB/WR in some leagues), leaving the
+   rest to the player cells. */
 .versus-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
 .versus-grid > * {
@@ -185,6 +187,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-inline: 0.625rem;
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--p-text-muted-color);
@@ -311,16 +315,13 @@
     max-width: 100%;
   }
 
-  .versus-grid {
-    grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr);
-  }
-
   .player-cell,
   .total-cell {
     padding: 0.5rem;
   }
 
   .slot-label {
+    padding-inline: 0.25rem;
     font-size: 0.75rem;
   }
 }

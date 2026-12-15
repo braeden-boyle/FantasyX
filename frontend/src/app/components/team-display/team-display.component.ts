@@ -19,6 +19,7 @@ import { EspnApiService } from '../../services/espn-api.service';
 import { ProjectionsService } from '../../services/projections.service';
 import { LeagueOutlookService } from '../../services/league-outlook.service';
 import { StartSitService } from '../../services/start-sit.service';
+import { ClockService } from '../../services/clock.service';
 import { ImportTeamRequest, Player, Team } from '../../models/team.model';
 import { PlayerAvatarComponent } from '../player-avatar/player-avatar.component';
 import { PlayerDetailDrawerComponent } from '../player-detail-drawer/player-detail-drawer.component';
@@ -26,12 +27,22 @@ import { ProjectionSourceComponent } from '../projection-source/projection-sourc
 import { RankMovementComponent } from '../rank-movement/rank-movement.component';
 import { TAG_LABELS, formatOdds } from '../../utils/playoff-odds';
 import { ordinal } from '../../utils/league-format';
-import { formatGameTime, matchupStars, sortStarters, statusSeverity } from '../../utils/player-format';
+import {
+  formatGameTime,
+  gamePhase,
+  matchupStars,
+  shortStatus,
+  sortStarters,
+  statusLabel,
+  statusSeverity,
+} from '../../utils/player-format';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 @Component({
   selector: 'app-team-display',
   standalone: true,
   imports: [
+    ShortNamePipe,
     CommonModule,
     FormsModule,
     RouterLink,
@@ -59,6 +70,7 @@ export class TeamDisplayComponent {
   protected readonly projections = inject(ProjectionsService);
   private readonly outlook = inject(LeagueOutlookService);
   private readonly startSit = inject(StartSitService);
+  private readonly clock = inject(ClockService);
 
   constructor() {
     this.outlook.ensureLoaded();
@@ -151,6 +163,20 @@ export class TeamDisplayComponent {
   });
 
   protected readonly statusSeverity = statusSeverity;
+  protected readonly shortStatus = shortStatus;
+  protected readonly statusLabel = statusLabel;
+
+  // Whether the player's game has kicked off (or finished), so their points are real rather than a
+  // pre-game zero. Judged on the app's clock, which the demo league runs on its own time.
+  protected hasPlayed(player: Player): boolean {
+    const phase = gamePhase(player, this.clock.now());
+    return phase === 'live' || phase === 'final';
+  }
+
+  // Active players show no status tag; anyone else shows theirs, abbreviated (Q, O, IR, ...).
+  protected hasStatus(player: Player): boolean {
+    return !!player.injuryStatus && player.injuryStatus.toUpperCase() !== 'ACTIVE';
+  }
   protected readonly formatGameTime = formatGameTime;
   protected readonly matchupStars = matchupStars;
 

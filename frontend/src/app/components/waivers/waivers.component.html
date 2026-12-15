@@ -148,7 +148,7 @@
                     <span class="pickup-verb text-green-600 dark:text-green-400">Add</span>
                     <app-player-avatar [player]="s.player.player" size="large" />
                     <span class="flex flex-col min-w-0">
-                      <span class="font-medium truncate">{{ s.player.player.fullName }}</span>
+                      <span class="player-name-text font-medium truncate"><span class="sm:hidden">{{ s.player.player | shortName }}</span><span class="hidden sm:inline">{{ s.player.player.fullName }}</span></span>
                       <span class="pickup-meta">
                         {{ s.player.position }} · {{ s.player.player.proTeam }}
                         <span
@@ -186,7 +186,7 @@
                       <span class="pickup-verb text-surface-500 font-normal">Drop</span>
                       <app-player-avatar [player]="d.player" size="large" />
                       <span class="flex flex-col min-w-0">
-                        <span class="font-medium truncate">{{ d.player.fullName }}</span>
+                        <span class="player-name-text font-medium truncate"><span class="sm:hidden">{{ d.player | shortName }}</span><span class="hidden sm:inline">{{ d.player.fullName }}</span></span>
                         <span class="pickup-meta">{{ d.position }} · {{ d.player.proTeam }} · {{ d.player.slot }}</span>
                       </span>
                     </button>

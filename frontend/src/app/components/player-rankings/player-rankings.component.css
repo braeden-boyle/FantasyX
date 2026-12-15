@@ -29,9 +29,12 @@
 }
 
 /* Frozen cells need an opaque background so the scrolling columns don't show through them, so
-   the (translucent) row highlights are layered over the row background there, as in standings. */
+   the (translucent) row highlights are layered over the row background there, as in standings.
+   They also need a z-index: without one, positioned content in the scrolling cells (the rating
+   stars, tags) paints over them. */
 :host ::ng-deep .p-datatable-frozen-column {
   background: var(--p-datatable-row-background);
+  z-index: 1;
 }
 
 :host ::ng-deep .p-datatable-thead .p-datatable-frozen-column {
@@ -47,6 +50,24 @@
 .player-row:focus-visible > td.p-datatable-frozen-column {
   background: linear-gradient(var(--p-content-hover-background), var(--p-content-hover-background)),
     var(--p-datatable-row-background);
+}
+
+/* Phones show one column beside the player, picked from a dropdown, so the table fits rather than
+   scrolling; wider screens show every column and scroll sideways when they don't fit. */
+:host ::ng-deep .rankings-table {
+  width: 100%;
+}
+
+@media (max-width: 639.98px) {
+  .phone-hidden {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  :host ::ng-deep .rankings-table {
+    min-width: 54rem;
+  }
 }
 
 .rank-column {

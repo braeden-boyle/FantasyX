@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
+import { SelectModule } from 'primeng/select';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -23,6 +24,7 @@ import { PlayerAvatarComponent } from '../player-avatar/player-avatar.component'
 import { TeamLogoComponent } from '../team-logo/team-logo.component';
 import { ProjectionSourceComponent } from '../projection-source/projection-source.component';
 import { DrawerPlayer, PlayerDetailDrawerComponent } from '../player-detail-drawer/player-detail-drawer.component';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 type SortField =
   | 'rank'
@@ -58,6 +60,9 @@ const REST_OF_SEASON_ONLY: ReadonlySet<SortField> = new Set(['restOfSeason', 're
 
 const PAGE_SIZE = 50;
 
+// The columns beside the player that a phone shows one at a time, picked from a dropdown.
+type StatColumn = Exclude<SortField, 'rank' | 'name'>;
+
 // /rankings: FantasyX's ranking of every player in the league's pool, rostered or available, by
 // rest-of-season value over replacement. Filters by position, availability and name; every column
 // sorts. Rows open the player drawer, which steps through the rows as they're shown.
@@ -65,11 +70,13 @@ const PAGE_SIZE = 50;
   selector: 'app-player-rankings',
   standalone: true,
   imports: [
+    ShortNamePipe,
     DecimalPipe,
     FormsModule,
     RouterLink,
     TableModule,
     TagModule,
+    SelectModule,
     SelectButtonModule,
     IconFieldModule,
     InputIconModule,
@@ -233,6 +240,40 @@ export class PlayerRankingsComponent {
     const hidden = value === 'week' ? REST_OF_SEASON_ONLY : WEEK_ONLY;
     if (hidden.has(this.sort().field)) this.sort.set({ field: 'rank', descending: false });
     this.first.set(0);
+  }
+
+  // On phones only one column shows beside the player, picked from a dropdown; Value by default.
+  // A pick the other ranking doesn't have shows Value until it's back.
+  protected readonly statOptions = computed<{ label: string; value: StatColumn }[]>(() => {
+    const r = this.rankings();
+    const columns: { label: string; value: StatColumn }[] =
+      r?.horizon === 'week'
+        ? [
+            { label: 'Value', value: 'value' },
+            { label: 'Projected points', value: 'weekProjected' },
+            { label: 'Points this week', value: 'weekPoints' },
+            { label: 'Season average', value: 'seasonAverage' },
+            { label: 'Opponent', value: 'opponent' },
+            { label: 'Matchup', value: 'matchup' },
+          ]
+        : [
+            { label: 'Value', value: 'value' },
+            { label: 'Rest-of-season points', value: 'restOfSeason' },
+            { label: 'Season average', value: 'seasonAverage' },
+            { label: 'Rest-of-season schedule', value: 'restOfSeasonSchedule' },
+            ...(r?.playoffWeeks.length
+              ? [{ label: 'Playoff schedule', value: 'playoffSchedule' as StatColumn }]
+              : []),
+          ];
+    return [...columns, { label: 'Fantasy team', value: 'team' }];
+  });
+  private readonly pickedStat = signal<StatColumn>('value');
+  protected readonly shownStat = computed<StatColumn>(() =>
+    this.statOptions().some((o) => o.value === this.pickedStat()) ? this.pickedStat() : 'value',
+  );
+
+  protected setShownStat(value: StatColumn | null): void {
+    if (value) this.pickedStat.set(value);
   }
 
   // How many columns are showing, for the empty-table message.

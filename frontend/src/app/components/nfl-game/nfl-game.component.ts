@@ -28,6 +28,7 @@ import {
 import { GAME_REFRESH_INTERVAL_MS, nextRefreshDelay } from '../../utils/live-refresh';
 import { formatGameTime, shortStatus, sortStarters, statusLabel, statusSeverity } from '../../utils/player-format';
 import { NflGamePhase, nflGamePhase, periodName, periodShort, teamFieldState, winner } from '../../utils/nfl-games';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 // silentFailure marks a failed automatic refresh, which keeps the game already on screen.
 interface GameLoad {
@@ -78,6 +79,7 @@ const HIDDEN_COLUMNS: Record<string, string[]> = {
   selector: 'app-nfl-game',
   standalone: true,
   imports: [
+    ShortNamePipe,
     CommonModule,
     RouterLink,
     ButtonModule,
