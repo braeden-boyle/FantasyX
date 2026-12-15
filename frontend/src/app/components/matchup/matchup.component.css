@@ -66,6 +66,38 @@
   min-width: 0;
 }
 
+/* Phones: each matchup on one line, "AWAY 36.2 · 25.9 HOME", the home side mirrored and no logos. */
+@media (max-width: 639.98px) {
+  .switcher-chip {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+    flex: 0 0 auto;
+    padding: 0.375rem 0.625rem;
+  }
+
+  .switcher-side {
+    gap: 0.375rem;
+  }
+
+  .switcher-side app-team-logo {
+    display: none;
+  }
+
+  .switcher-side > .flex-1 {
+    flex: none;
+  }
+
+  .switcher-side + .switcher-side {
+    flex-direction: row-reverse;
+  }
+
+  .switcher-side + .switcher-side::after {
+    content: '·';
+    color: var(--p-text-muted-color);
+  }
+}
+
 .scoreboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

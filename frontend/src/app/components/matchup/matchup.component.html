@@ -128,11 +128,14 @@
                 }
               </div>
               <div class="scoreboard-score" [class.items-start]="isRight">
-                <span class="text-3xl tabular-nums" [class.font-semibold]="isLeading(side, other)">
+                <!-- Both scores are bold; the projection under it stays at normal weight, unlabelled to save room. -->
+                <span class="text-3xl tabular-nums font-semibold">
                   {{ side.points | number: '1.1-1' }}
                 </span>
                 @if (teamProjection(side); as projected) {
-                  <span class="text-xs text-surface-500 tabular-nums">Proj {{ projected | number: '1.1-1' }}</span>
+                  <span class="text-xs text-surface-500 tabular-nums" title="Projected"
+                    ><span class="sr-only">Projected </span>{{ projected | number: '1.1-1' }}</span
+                  >
                 }
                 @if (startersProgress(side); as progress) {
                   <span class="text-xs text-surface-500 whitespace-nowrap">{{ progress }}</span>
@@ -296,7 +299,7 @@
             }
             {{ opponentLabel(player) }}
             @if (phase === 'upcoming') {
-              <!-- Kickoff is dropped on phones to keep the opponent readable. -->
+              <!-- On phones the kickoff gets its own line below, so the opponent isn't cut off. -->
               <span class="hidden sm:inline">{{ formatGameTime(player.gameTimeUtc) }}</span>
             } @else if (phase === 'live' || phase === 'final') {
               @if (player.statLine) {
@@ -306,6 +309,9 @@
               }
             }
           </span>
+          @if (phase === 'upcoming' && player.gameTimeUtc) {
+            <span class="sm:hidden text-xs text-surface-500 truncate max-w-full">{{ formatGameTime(player.gameTimeUtc) }}</span>
+          }
         </div>
         <div class="flex flex-col shrink-0" [class.items-end]="!right" [class.items-start]="right">
           <!-- The points take the name's size, on phones and wider screens alike, always bold. -->
