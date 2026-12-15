@@ -33,7 +33,16 @@ import { PlayerRankingsService } from '../../services/player-rankings.service';
 import { ProjectionSourceComponent } from '../projection-source/projection-source.component';
 import { Player, PlayerDetail, PlayerGame } from '../../models/team.model';
 import { ordinal } from '../../utils/league-format';
-import { formatGameDate, formatGameTime, matchupStars, signed, statusSeverity } from '../../utils/player-format';
+import {
+  formatGameDate,
+  formatGameTime,
+  matchupStars,
+  shortStatus,
+  signed,
+  statusLabel,
+  statusSeverity,
+} from '../../utils/player-format';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 // Below Tailwind's `lg` breakpoint the drawer always opens full screen.
 const NARROW_QUERY = '(max-width: 1023.98px)';
@@ -65,6 +74,7 @@ export type DrawerPlayer = Pick<
     ScoringBreakdownComponent,
     PlayerAvatarComponent,
     ProjectionSourceComponent,
+    ShortNamePipe,
   ],
   templateUrl: './player-detail-drawer.component.html',
   styleUrl: './player-detail-drawer.component.css',
@@ -104,6 +114,8 @@ export class PlayerDetailDrawerComponent {
   protected readonly fullScreen = computed(() => this.maximized() || this.narrow());
 
   protected readonly statusSeverity = statusSeverity;
+  protected readonly shortStatus = shortStatus;
+  protected readonly statusLabel = statusLabel;
   protected readonly formatGameTime = formatGameTime;
   protected readonly formatGameDate = formatGameDate;
   protected readonly matchupStars = matchupStars;

@@ -8,17 +8,36 @@
 >
   <ng-template #header>
     @if (player(); as p) {
-      <div class="flex flex-1 items-center justify-between gap-4 min-w-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <app-player-avatar [player]="p" />
+      <!-- Phones share the header with four buttons, so the name gets a smaller headshot, its short
+           form and its own line, with a short status tag (none when active) on the line below. -->
+      <div class="flex flex-1 items-center justify-between gap-2 sm:gap-4 min-w-0">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <!-- Wrappers, since the avatar's own display would override "hidden". -->
+          <span class="inline-flex shrink-0 sm:hidden"><app-player-avatar [player]="p" size="large" /></span>
+          <span class="hidden shrink-0 sm:inline-flex"><app-player-avatar [player]="p" /></span>
           <div class="flex flex-col min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xl font-semibold truncate">{{ p.fullName }}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base sm:text-xl font-semibold truncate">
+                <span class="sm:hidden">{{ p | shortName }}</span><span class="hidden sm:inline">{{ p.fullName }}</span>
+              </span>
               @if (p.injuryStatus) {
-                <p-tag [severity]="statusSeverity(p.injuryStatus)" [value]="p.injuryStatus" />
+                <span class="hidden shrink-0 sm:inline-flex">
+                  <p-tag [severity]="statusSeverity(p.injuryStatus)" [value]="p.injuryStatus" />
+                </span>
               }
             </div>
             <span class="text-sm text-surface-500">
+              @if (p.injuryStatus && p.injuryStatus.toUpperCase() !== 'ACTIVE') {
+                <span class="inline-flex align-middle mr-1 sm:hidden">
+                  <p-tag
+                    styleClass="status-tag"
+                    [severity]="statusSeverity(p.injuryStatus)"
+                    [value]="shortStatus(p.injuryStatus)"
+                    [pTooltip]="statusLabel(p.injuryStatus)"
+                    [attr.aria-label]="statusLabel(p.injuryStatus)"
+                  />
+                </span>
+              }
               {{ p.position }} · {{ p.proTeam }}
               @if (thisWeek(); as w) {
                 @if (w.opponent) {

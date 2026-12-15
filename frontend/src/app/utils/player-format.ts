@@ -116,3 +116,13 @@ export function signed(value: number): string {
   const rounded = Math.round(value * 10) / 10;
   return `${rounded < 0 ? '−' : '+'}${Math.abs(rounded).toFixed(1)}`;
 }
+
+// A player's name shortened for phones: the first name's initial and everything after it, so
+// "Christian McCaffrey" is "C. McCaffrey" and "Amon-Ra St. Brown" is "A. St. Brown". A D/ST, or a
+// single-word name, is shown whole.
+export function shortName(player: { fullName: string; isTeamLogo?: boolean }): string {
+  const name = player.fullName.trim();
+  const space = name.indexOf(' ');
+  if (player.isTeamLogo || space < 0) return name;
+  return `${name[0]}. ${name.slice(space + 1).trim()}`;
+}

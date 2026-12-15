@@ -59,7 +59,10 @@
           >
             <app-nfl-team-mark class="header-mark" [abbrev]="team.abbrev" size="badge" />
             <div class="flex flex-col min-w-0" [class.items-end]="isHome">
-              <span class="font-semibold truncate max-w-full">{{ team.name }}</span>
+              <!-- Phones show the abbreviation (JAX), since most full names don't fit beside the score. -->
+              <span class="font-semibold truncate max-w-full" [attr.title]="team.name">
+                <span class="sm:hidden">{{ team.abbrev }}</span><span class="hidden sm:inline">{{ team.name }}</span>
+              </span>
               <span class="text-xs text-surface-500">
                 {{ team.record }}
                 @if (field !== 'none') {
@@ -192,7 +195,7 @@
                     <ng-container *ngTemplateOutlet="ownerDot; context: { $implicit: row.owner }" />
                     <div class="flex flex-col min-w-0 flex-1">
                       <div class="flex items-center gap-1.5 min-w-0">
-                        <span class="truncate font-medium">{{ p.fullName }}</span>
+                        <span class="player-name-text truncate font-medium"><span class="sm:hidden">{{ p | shortName }}</span><span class="hidden sm:inline">{{ p.fullName }}</span></span>
                         @if (p.injuryStatus && p.injuryStatus !== 'ACTIVE') {
                           <p-tag
                             [severity]="statusSeverity(p.injuryStatus)"

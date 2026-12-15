@@ -145,13 +145,17 @@
       <p-table [value]="starters()" styleClass="p-datatable-sm">
         <ng-template pTemplate="header">
           <tr>
-            <th>Slot</th>
-            <th>Player</th>
-            <th>Opponent</th>
-            <th>Matchup</th>
-            <th class="!text-right">Proj</th>
-            <th class="!text-right">Pts</th>
-            <th>Status</th>
+            <th class="slot-cell">Slot</th>
+            <th class="player-cell">Player</th>
+            <!-- On phones the opponent moves under the player, and the matchup rating is in the drawer. -->
+            <th class="hidden sm:table-cell">Opponent</th>
+            <th class="hidden sm:table-cell">Matchup</th>
+            <th class="hidden sm:table-cell !text-right">Proj</th>
+            <th class="hidden sm:table-cell !text-right">Pts</th>
+            <!-- Phones combine the two: points over the projection. -->
+            <th class="sm:hidden !text-right">Pts</th>
+            <!-- Phones show a non-active status beside the player's name instead. -->
+            <th class="hidden sm:table-cell">Status</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-player>
@@ -163,17 +167,41 @@
             (keydown.enter)="openPlayer(player)"
             (keydown.space)="$event.preventDefault(); openPlayer(player)"
           >
-            <td>{{ player.slot }}</td>
-            <td>
+            <td class="slot-cell">{{ player.slot }}</td>
+            <td class="player-cell">
               <div class="flex items-center gap-2">
-                <app-player-avatar [player]="player" />
-                <div class="flex flex-col">
-                  <span>{{ player.fullName }}</span>
-                  <span class="text-xs text-surface-500">{{ player.position }} · {{ player.proTeam }}</span>
+                <app-player-avatar class="roster-avatar" [player]="player" />
+                <div class="player-name flex flex-col min-w-0">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="player-name-text truncate"><span class="sm:hidden">{{ player | shortName }}</span><span class="hidden sm:inline">{{ player.fullName }}</span></span>
+                    @if (hasStatus(player)) {
+                      <!-- A wrapper, since the tag's own display would override "hidden". -->
+                      <span class="inline-flex shrink-0 sm:hidden">
+                        <p-tag
+                          styleClass="status-tag"
+                          [severity]="statusSeverity(player.injuryStatus)"
+                          [value]="shortStatus(player.injuryStatus)"
+                          [pTooltip]="statusLabel(player.injuryStatus)"
+                          [attr.aria-label]="statusLabel(player.injuryStatus)"
+                        />
+                      </span>
+                    }
+                  </span>
+                  <span class="truncate text-xs text-surface-500">{{ player.position }} · {{ player.proTeam }}</span>
+                  <span class="truncate text-xs text-surface-500 sm:hidden">
+                    @if (player.opponent) {
+                      {{ player.opponentIsHome ? 'vs' : '@' }} {{ player.opponent }}
+                      @if (formatGameTime(player.gameTimeUtc); as time) {
+                        · {{ time }}
+                      }
+                    } @else {
+                      BYE
+                    }
+                  </span>
                 </div>
               </div>
             </td>
-            <td>
+            <td class="hidden sm:table-cell">
               @if (player.opponent) {
                 <div class="flex flex-col">
                   <span>{{ player.opponentIsHome ? 'vs' : '@' }} {{ player.opponent }}</span>
@@ -183,26 +211,49 @@
                 <span class="text-surface-500">BYE</span>
               }
             </td>
-            <td>
+            <td class="hidden sm:table-cell">
               @if (player.opponentPositionRank) {
                 <p-rating [ngModel]="matchupStars(player.opponentPositionRank)" [readonly]="true" [stars]="5" />
               }
             </td>
-            <td class="!text-right">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</td>
-            <td class="!text-right">{{ player.points | number: '1.1-1' }}</td>
-            <td>
-              @if (player.injuryStatus) {
-                <p-tag [severity]="statusSeverity(player.injuryStatus)" [value]="player.injuryStatus" />
+            <td class="hidden sm:table-cell !text-right">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</td>
+            <td class="hidden sm:table-cell !text-right">{{ player.points | number: '1.1-1' }}</td>
+            <!-- Points read "-" until the player's game kicks off. -->
+            <td class="sm:hidden !text-right">
+              <div class="flex flex-col items-end">
+                <span class="player-name-size font-semibold tabular-nums">
+                  {{ hasPlayed(player) ? (player.points | number: '1.1-1') : '-' }}
+                </span>
+                <span class="text-xs text-surface-500 tabular-nums">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</span>
+              </div>
+            </td>
+            <td class="hidden sm:table-cell">
+              @if (hasStatus(player)) {
+                <p-tag
+                  [severity]="statusSeverity(player.injuryStatus)"
+                  [value]="shortStatus(player.injuryStatus)"
+                  [pTooltip]="statusLabel(player.injuryStatus)"
+                  [attr.aria-label]="statusLabel(player.injuryStatus)"
+                />
               }
             </td>
           </tr>
         </ng-template>
         <ng-template pTemplate="footer">
           <tr>
-            <td colspan="4" class="!text-right font-medium">Total</td>
-            <td class="!text-right font-medium">{{ (startersProjectedTotal() | number: '1.1-1') ?? '—' }}</td>
-            <td class="!text-right font-medium">{{ startersPointsTotal() | number: '1.1-1' }}</td>
-            <td></td>
+            <!-- The label sits beside the points: under Player on phones, where Opponent and Matchup are hidden. -->
+            <td colspan="2" class="!text-right font-medium"><span class="sm:hidden">Total</span></td>
+            <td class="hidden sm:table-cell"></td>
+            <td class="hidden sm:table-cell !text-right font-medium">Total</td>
+            <td class="hidden sm:table-cell !text-right font-medium">{{ (startersProjectedTotal() | number: '1.1-1') ?? '—' }}</td>
+            <td class="hidden sm:table-cell !text-right font-medium">{{ startersPointsTotal() | number: '1.1-1' }}</td>
+            <td class="sm:hidden !text-right">
+              <div class="flex flex-col items-end">
+                <span class="player-name-size font-semibold tabular-nums">{{ startersPointsTotal() | number: '1.1-1' }}</span>
+                <span class="text-xs text-surface-500 tabular-nums">{{ (startersProjectedTotal() | number: '1.1-1') ?? '—' }}</span>
+              </div>
+            </td>
+            <td class="hidden sm:table-cell"></td>
           </tr>
         </ng-template>
       </p-table>
@@ -212,13 +263,17 @@
       <p-table [value]="bench()" styleClass="p-datatable-sm">
         <ng-template pTemplate="header">
           <tr>
-            <th>Slot</th>
-            <th>Player</th>
-            <th>Opponent</th>
-            <th>Matchup</th>
-            <th class="!text-right">Proj</th>
-            <th class="!text-right">Pts</th>
-            <th>Status</th>
+            <th class="slot-cell">Slot</th>
+            <th class="player-cell">Player</th>
+            <!-- On phones the opponent moves under the player, and the matchup rating is in the drawer. -->
+            <th class="hidden sm:table-cell">Opponent</th>
+            <th class="hidden sm:table-cell">Matchup</th>
+            <th class="hidden sm:table-cell !text-right">Proj</th>
+            <th class="hidden sm:table-cell !text-right">Pts</th>
+            <!-- Phones combine the two: points over the projection. -->
+            <th class="sm:hidden !text-right">Pts</th>
+            <!-- Phones show a non-active status beside the player's name instead. -->
+            <th class="hidden sm:table-cell">Status</th>
           </tr>
         </ng-template>
         <ng-template pTemplate="body" let-player>
@@ -230,17 +285,41 @@
             (keydown.enter)="openPlayer(player)"
             (keydown.space)="$event.preventDefault(); openPlayer(player)"
           >
-            <td>Bench</td>
-            <td>
+            <td class="slot-cell">Bench</td>
+            <td class="player-cell">
               <div class="flex items-center gap-2">
-                <app-player-avatar [player]="player" />
-                <div class="flex flex-col">
-                  <span>{{ player.fullName }}</span>
-                  <span class="text-xs text-surface-500">{{ player.position }} · {{ player.proTeam }}</span>
+                <app-player-avatar class="roster-avatar" [player]="player" />
+                <div class="player-name flex flex-col min-w-0">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <span class="player-name-text truncate"><span class="sm:hidden">{{ player | shortName }}</span><span class="hidden sm:inline">{{ player.fullName }}</span></span>
+                    @if (hasStatus(player)) {
+                      <!-- A wrapper, since the tag's own display would override "hidden". -->
+                      <span class="inline-flex shrink-0 sm:hidden">
+                        <p-tag
+                          styleClass="status-tag"
+                          [severity]="statusSeverity(player.injuryStatus)"
+                          [value]="shortStatus(player.injuryStatus)"
+                          [pTooltip]="statusLabel(player.injuryStatus)"
+                          [attr.aria-label]="statusLabel(player.injuryStatus)"
+                        />
+                      </span>
+                    }
+                  </span>
+                  <span class="truncate text-xs text-surface-500">{{ player.position }} · {{ player.proTeam }}</span>
+                  <span class="truncate text-xs text-surface-500 sm:hidden">
+                    @if (player.opponent) {
+                      {{ player.opponentIsHome ? 'vs' : '@' }} {{ player.opponent }}
+                      @if (formatGameTime(player.gameTimeUtc); as time) {
+                        · {{ time }}
+                      }
+                    } @else {
+                      BYE
+                    }
+                  </span>
                 </div>
               </div>
             </td>
-            <td>
+            <td class="hidden sm:table-cell">
               @if (player.opponent) {
                 <div class="flex flex-col">
                   <span>{{ player.opponentIsHome ? 'vs' : '@' }} {{ player.opponent }}</span>
@@ -250,16 +329,30 @@
                 <span class="text-surface-500">BYE</span>
               }
             </td>
-            <td>
+            <td class="hidden sm:table-cell">
               @if (player.opponentPositionRank) {
                 <p-rating [ngModel]="matchupStars(player.opponentPositionRank)" [readonly]="true" [stars]="5" />
               }
             </td>
-            <td class="!text-right">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</td>
-            <td class="!text-right">{{ player.points | number: '1.1-1' }}</td>
-            <td>
-              @if (player.injuryStatus) {
-                <p-tag [severity]="statusSeverity(player.injuryStatus)" [value]="player.injuryStatus" />
+            <td class="hidden sm:table-cell !text-right">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</td>
+            <td class="hidden sm:table-cell !text-right">{{ player.points | number: '1.1-1' }}</td>
+            <!-- Points read "-" until the player's game kicks off. -->
+            <td class="sm:hidden !text-right">
+              <div class="flex flex-col items-end">
+                <span class="player-name-size font-semibold tabular-nums">
+                  {{ hasPlayed(player) ? (player.points | number: '1.1-1') : '-' }}
+                </span>
+                <span class="text-xs text-surface-500 tabular-nums">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</span>
+              </div>
+            </td>
+            <td class="hidden sm:table-cell">
+              @if (hasStatus(player)) {
+                <p-tag
+                  [severity]="statusSeverity(player.injuryStatus)"
+                  [value]="shortStatus(player.injuryStatus)"
+                  [pTooltip]="statusLabel(player.injuryStatus)"
+                  [attr.aria-label]="statusLabel(player.injuryStatus)"
+                />
               }
             </td>
           </tr>

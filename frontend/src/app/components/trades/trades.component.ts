@@ -21,6 +21,7 @@ import { PlayerAvatarComponent } from '../player-avatar/player-avatar.component'
 import { DrawerPlayer, PlayerDetailDrawerComponent } from '../player-detail-drawer/player-detail-drawer.component';
 import { ProjectionSourceComponent } from '../projection-source/projection-source.component';
 import { TeamLogoComponent } from '../team-logo/team-logo.component';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 type SideKey = 'you' | 'them';
 
@@ -32,6 +33,7 @@ const GAIN_SHOWN = 0.05;
   selector: 'app-trades',
   standalone: true,
   imports: [
+    ShortNamePipe,
     CommonModule,
     FormsModule,
     RouterLink,

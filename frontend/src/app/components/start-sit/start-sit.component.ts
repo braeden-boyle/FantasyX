@@ -16,6 +16,7 @@ import { formatGameTime, statusSeverity } from '../../utils/player-format';
 import { PlayerAvatarComponent } from '../player-avatar/player-avatar.component';
 import { PlayerDetailDrawerComponent } from '../player-detail-drawer/player-detail-drawer.component';
 import { ProjectionSourceComponent } from '../projection-source/projection-source.component';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 // One row of the lineup list: a starting slot and who the advice puts there, or a bench player.
 interface LineupRow {
@@ -45,6 +46,7 @@ const WARNING_REASONS: Record<LineupWarning['reason'], string> = {
   selector: 'app-start-sit',
   standalone: true,
   imports: [
+    ShortNamePipe,
     CommonModule,
     RouterLink,
     ButtonModule,

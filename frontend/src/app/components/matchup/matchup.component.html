@@ -112,8 +112,15 @@
               [routerLink]="teamLink(side.team.teamId)"
               [attr.title]="'View ' + side.team.name + ' roster'"
             >
-              <app-team-logo [logoUrl]="side.logoUrl" [abbrev]="side.team.abbrev" size="xlarge" />
-              <div class="flex flex-col min-w-0" [class.items-end]="isRight">
+              <!-- Phones get a smaller logo, beside the score with the name below (see the stylesheet).
+                   Wrappers, since the logo's own display would override "hidden". -->
+              <span class="team-logo-cell inline-flex sm:hidden">
+                <app-team-logo [logoUrl]="side.logoUrl" [abbrev]="side.team.abbrev" size="large" />
+              </span>
+              <span class="team-logo-cell hidden sm:inline-flex">
+                <app-team-logo [logoUrl]="side.logoUrl" [abbrev]="side.team.abbrev" size="xlarge" />
+              </span>
+              <div class="team-info flex flex-col min-w-0" [class.items-end]="isRight">
                 <span class="team-name truncate">{{ side.team.name }}</span>
                 <span class="text-xs text-surface-500">{{ record(side) }}</span>
                 @if (isLeading(side, other)) {
@@ -121,11 +128,14 @@
                 }
               </div>
               <div class="scoreboard-score" [class.items-start]="isRight">
-                <span class="text-3xl tabular-nums" [class.font-semibold]="isLeading(side, other)">
+                <!-- Both scores are bold; the projection under it stays at normal weight, unlabelled to save room. -->
+                <span class="text-3xl tabular-nums font-semibold">
                   {{ side.points | number: '1.1-1' }}
                 </span>
                 @if (teamProjection(side); as projected) {
-                  <span class="text-xs text-surface-500 tabular-nums">Proj {{ projected | number: '1.1-1' }}</span>
+                  <span class="text-xs text-surface-500 tabular-nums" title="Projected"
+                    ><span class="sr-only">Projected </span>{{ projected | number: '1.1-1' }}</span
+                  >
                 }
                 @if (startersProgress(side); as progress) {
                   <span class="text-xs text-surface-500 whitespace-nowrap">{{ progress }}</span>
@@ -193,9 +203,9 @@
           </div>
           <div class="versus-grid">
             @for (row of starterRows(); track $index) {
-              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.left, other: row.right, right: false }" />
+              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.left, right: false }" />
               <div class="slot-label">{{ row.slot }}</div>
-              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.right, other: row.left, right: true }" />
+              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.right, right: true }" />
             }
             <div class="total-cell">
               <span class="text-xs sm:text-sm text-surface-500 tabular-nums">Proj {{ (startersProjected(m.team) | number: '1.1-1') ?? '—' }}</span>
@@ -220,9 +230,9 @@
         <p-panel header="Bench" [toggleable]="true" [collapsed]="true" toggler="header">
           <div class="versus-grid">
             @for (row of benchRows(); track $index) {
-              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.left, other: null, right: false }" />
+              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.left, right: false }" />
               <div class="slot-label">{{ row.slot }}</div>
-              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.right, other: null, right: true }" />
+              <ng-container *ngTemplateOutlet="playerCell; context: { $implicit: row.right, right: true }" />
             }
           </div>
         </p-panel>
@@ -236,7 +246,7 @@
   </div>
 
   <!-- One side of a head-to-head row; the right-hand side is mirrored. -->
-  <ng-template #playerCell let-player let-other="other" let-right="right">
+  <ng-template #playerCell let-player let-right="right">
     @if (player) {
       <!-- Highlighted while the player's side has the ball (a D/ST's opponent), more strongly inside the 20. -->
       @let onField = fieldState(player);
@@ -257,7 +267,7 @@
           <div class="flex items-center gap-1.5 min-w-0 max-w-full" [class.flex-row-reverse]="right">
             <!-- The pro team sits right of the name on both sides; a D/ST's badge already shows it. -->
             <span class="flex items-baseline gap-1.5 min-w-0">
-              <span class="truncate sm:text-base">{{ player.fullName }}</span>
+              <span class="player-name-text truncate sm:text-base"><span class="sm:hidden">{{ player | shortName }}</span><span class="hidden sm:inline">{{ player.fullName }}</span></span>
               @if (!player.isTeamLogo) {
                 <span class="text-xs sm:text-sm text-surface-500 shrink-0">{{ player.proTeam }}</span>
               }
@@ -289,7 +299,7 @@
             }
             {{ opponentLabel(player) }}
             @if (phase === 'upcoming') {
-              <!-- Kickoff is dropped on phones to keep the opponent readable. -->
+              <!-- On phones the kickoff gets its own line below, so the opponent isn't cut off. -->
               <span class="hidden sm:inline">{{ formatGameTime(player.gameTimeUtc) }}</span>
             } @else if (phase === 'live' || phase === 'final') {
               @if (player.statLine) {
@@ -299,12 +309,19 @@
               }
             }
           </span>
+          @if (phase === 'upcoming' && player.gameTimeUtc) {
+            <span class="sm:hidden text-xs text-surface-500 truncate max-w-full">{{ formatGameTime(player.gameTimeUtc) }}</span>
+          }
         </div>
         <div class="flex flex-col shrink-0" [class.items-end]="!right" [class.items-start]="right">
-          <span class="tabular-nums sm:text-lg" [class.font-semibold]="isRowLeader(player, other)">
+          <!-- The points take the name's size, on phones and wider screens alike, always bold. -->
+          <span class="player-name-size tabular-nums sm:text-base font-semibold">
             {{ player.points | number: '1.1-1' }}
           </span>
-          <span class="text-xs sm:text-sm text-surface-500 tabular-nums">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</span>
+          <!-- The projection shows before kickoff and once the game's over, not while it's being played. -->
+          @if (phase !== 'live') {
+            <span class="text-xs sm:text-sm text-surface-500 tabular-nums">{{ (projections.projected(player) | number: '1.1-1') ?? '—' }}</span>
+          }
         </div>
       </div>
     } @else {

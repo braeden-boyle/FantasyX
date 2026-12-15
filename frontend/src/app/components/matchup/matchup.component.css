@@ -66,6 +66,38 @@
   min-width: 0;
 }
 
+/* Phones: each matchup on one line, "AWAY 36.2 · 25.9 HOME", the home side mirrored and no logos. */
+@media (max-width: 639.98px) {
+  .switcher-chip {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+    flex: 0 0 auto;
+    padding: 0.375rem 0.625rem;
+  }
+
+  .switcher-side {
+    gap: 0.375rem;
+  }
+
+  .switcher-side app-team-logo {
+    display: none;
+  }
+
+  .switcher-side > .flex-1 {
+    flex: none;
+  }
+
+  .switcher-side + .switcher-side {
+    flex-direction: row-reverse;
+  }
+
+  .switcher-side + .switcher-side::after {
+    content: '·';
+    color: var(--p-text-muted-color);
+  }
+}
+
 .scoreboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -172,9 +204,11 @@
   background: var(--p-red-500);
 }
 
+/* The slot column is only as wide as its longest label (FLEX, or RB/WR in some leagues), leaving the
+   rest to the player cells. */
 .versus-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
 .versus-grid > * {
@@ -185,6 +219,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-inline: 0.625rem;
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--p-text-muted-color);
@@ -291,28 +327,43 @@
   border-bottom: none;
 }
 
-/* On phones each scoreboard side stacks (logo, name, score) and the slot column narrows. */
+/* On phones each scoreboard side is two rows: the logo beside the score (points, projection, players
+   left), then the team name and record across the tile. The right side mirrors the left. The slot
+   column narrows too. */
 @media (max-width: 639.98px) {
-  .scoreboard-side,
+  .scoreboard-side {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'logo score'
+      'info info';
+    gap: 0.375rem 0.5rem;
+    padding: 0.75rem;
+  }
+
   .scoreboard-side.side-right {
-    flex-direction: column;
-    text-align: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'score logo'
+      'info info';
   }
 
-  .scoreboard-side > div,
+  .team-logo-cell {
+    grid-area: logo;
+  }
+
   .scoreboard-side .scoreboard-score {
-    align-items: center !important;
+    grid-area: score;
     margin: 0;
+    justify-self: end;
   }
 
-  /* Centred items aren't held to the tile's width, so a long team name is capped to make it truncate. */
-  .scoreboard-side > div,
-  .scoreboard-side .team-name {
-    max-width: 100%;
+  .scoreboard-side.side-right .scoreboard-score {
+    justify-self: start;
   }
 
-  .versus-grid {
-    grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr);
+  .team-info {
+    grid-area: info;
   }
 
   .player-cell,
@@ -321,11 +372,17 @@
   }
 
   .slot-label {
+    padding-inline: 0.25rem;
     font-size: 0.75rem;
   }
 }
 
-:host ::ng-deep .injury-tag .p-tag {
-  font-size: 0.625rem;
-  padding: 0.05rem 0.3rem;
+/* The status tag beside a name is compact on phones, so it takes less of the name's room. The tag
+   element is itself the .p-tag. */
+@media (max-width: 639.98px) {
+  :host ::ng-deep .injury-tag.p-tag {
+    font-size: 0.625rem;
+    line-height: 1;
+    padding: 0.125rem 0.25rem;
+  }
 }

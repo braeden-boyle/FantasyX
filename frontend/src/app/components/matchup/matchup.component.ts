@@ -46,6 +46,7 @@ import {
   statusLabel,
   statusSeverity,
 } from '../../utils/player-format';
+import { ShortNamePipe } from '../../pipes/short-name.pipe';
 
 // One line of the head-to-head: the two players in the same lineup slot, either of which can be
 // missing when one side has fewer players in that slot (or a shorter bench).
@@ -67,6 +68,7 @@ interface WeekLoad {
   selector: 'app-matchup',
   standalone: true,
   imports: [
+    ShortNamePipe,
     CommonModule,
     RouterLink,
     ButtonModule,
@@ -437,11 +439,6 @@ export class MatchupComponent {
 
   protected startersPoints(t: MatchupTeam): number {
     return sortStarters(t.team.players).reduce((sum, p) => sum + p.points, 0);
-  }
-
-  // Bold the side of a row that's outscoring the other, once either has points.
-  protected isRowLeader(player: Player | null, other: Player | null): boolean {
-    return !!player && player.points > (other?.points ?? 0);
   }
 
   // The player whose scoring breakdown the modal is showing, if any.
