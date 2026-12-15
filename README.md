@@ -1,18 +1,28 @@
 # FantasyX
 Custom fantasy football dashboard; import your team, get insights, news, and more.
 
+**Try it now:** [fantasy-x-frontend.vercel.app](https://fantasy-x-frontend.vercel.app), a hosted demo with a sample league. No ESPN league or sign-in needed.
+
 ## Status
 
-Import a team from ESPN (public or private league) and browse its roster, player game logs, the league standings and this week's head-to-head matchups. The matchup view shows each side's live win probability, the first insights feature, and a ticker of the week's NFL games; each game opens a page with its last play, top fantasy players under the league's scoring, team stats and box score. A settings switch changes every projection in the app between ESPN's and FantasyX's own (ESPN's adjusted by each player's track record against it this season), with a backtest of both. The league page has power rankings and playoff odds, and the Players page ranks every rostered and available player by rest-of-season value over replacement. Optional per-device credential persistence (see below); no accounts.
+Import a team from ESPN (public or private league) and browse its roster, player game logs, the league standings and this week's head-to-head matchups. The matchup view shows each side's live win probability, the first insights feature, and a ticker of the week's NFL games, with kickoff times for games still to come; each game opens a page with its last play, top fantasy players under the league's scoring, team stats and box score. A settings switch changes every projection in the app between ESPN's and FantasyX's own (ESPN's adjusted by each player's track record against it this season), with a backtest of both. The league page has power rankings and playoff odds, and the Rankings page ranks every rostered and available player by rest-of-season value over replacement.
+
+The Advice tab helps manage your own team:
+
+- **Start/Sit** compares your set lineup with the best one your roster can field, lists the changes that would gain points, and shows what they do to your chance of winning the matchup.
+- **Waivers** ranks free agents and waiver players by how much they'd raise your roster value, rest of season or this week, with the best player to drop for each.
+- **Trades** judges a trade with another team for both sides: each side's roster value, best lineup and playoff odds, before and after.
+
+Every page is laid out for phones as well as desktop. Optional per-device credential persistence (see below); no accounts.
 
 ## Demo
 
-No ESPN league to hand? **Try the demo** at the top of the import page opens week 13 of a real league, with every team, manager and uploaded logo swapped for made-up ones. NFL players, stats and projections are real. Every tab works, and the demo needs no backend, no ESPN and no credentials. It runs entirely from fixtures bundled under `frontend/public/demo/`, so it also works in the offseason.
+The quickest way in is the hosted demo at [fantasy-x-frontend.vercel.app](https://fantasy-x-frontend.vercel.app) (see [Hosting the demo](#hosting-the-demo)). Running locally with no ESPN league to hand? **Try the demo** at the top of the import page opens week 13 of a real league, with every team, manager and uploaded logo swapped for made-up ones. NFL players, stats and projections are real. Every tab works, and the demo needs no backend, no ESPN and no credentials. It runs entirely from fixtures bundled under `frontend/public/demo/`, so it also works in the offseason.
 
 There are two scenarios, and you can switch between them at any time from the banner under the header:
 
 - **Mid-week:** Saturday, before Sunday's games, for start/sit, waivers and trades. The clock stays at that moment, so the week never looks half-played.
-- **Game day:** a recording of that Sunday, from first kickoff to the last game. It replays one 10-minute frame per real minute, so scores, win probability and the NFL game pages move on their own. **Skip ahead** jumps 30 minutes, and **Restart** goes back to the morning.
+- **Game day:** a recording of that Sunday, from first kickoff to the last game. It replays one 10-minute frame per real minute, so scores, win probability, the NFL game pages and each player's stats for this week's game move on their own. **Skip ahead** jumps 30 minutes, and **Restart** goes back to the morning.
 
 The banner also has a team picker, so you can be any team in the league. The demo survives a reload, at the same scenario, team and point in the replay.
 
@@ -39,7 +49,8 @@ Add `?demo` to any page's URL to open it in the demo:
 ## Structure
 
 - `backend/` — ASP.NET Core Web API (.NET 8, C#) that proxies and maps ESPN's fantasy API.
-- `frontend/` — Angular SPA (PrimeNG + Tailwind CSS) with an import form and roster display.
+- `frontend/` — Angular 21 SPA (PrimeNG + Tailwind CSS). The projections, lineup optimizer, win probability, playoff odds and advice are all worked out here, from what the backend returns.
+- `docs/PLAN.md` — the design and verification notes for each feature, in the order they were built.
 
 ## Running locally
 
