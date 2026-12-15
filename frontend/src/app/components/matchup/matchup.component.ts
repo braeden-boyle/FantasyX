@@ -4,7 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, fromEvent, map, of, scan, startWith, switchMap } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { ChipModule } from 'primeng/chip';
 import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
 import { PanelModule } from 'primeng/panel';
@@ -72,7 +71,6 @@ interface WeekLoad {
     CommonModule,
     RouterLink,
     ButtonModule,
-    ChipModule,
     DialogModule,
     MessageModule,
     PanelModule,
@@ -413,10 +411,6 @@ export class MatchupComponent {
   protected record(t: MatchupTeam): string {
     const { wins, losses, ties } = t.team;
     return ties ? `${wins}-${losses}-${ties}` : `${wins}-${losses}`;
-  }
-
-  protected isLeading(side: MatchupTeam, other: MatchupTeam): boolean {
-    return side.points > other.points;
   }
 
   // The user's own team links to plain /team so the My Team nav tab lights up.

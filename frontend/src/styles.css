@@ -64,3 +64,21 @@ body {
     animation: none;
   }
 }
+
+/* Tables on the team, league, rankings and advice pages: a thin border with rounded corners, matching
+   the stat tiles. The scrolling container clips the header and pinned columns to the corners, and the
+   last row drops its own line so it doesn't double the border. */
+.p-datatable.rounded-table .p-datatable-table-container {
+  border: 1px solid var(--p-datatable-border-color);
+  border-radius: var(--p-content-border-radius);
+}
+
+.p-datatable.rounded-table .p-datatable-tbody > tr:last-child > td {
+  border-bottom-width: 0;
+}
+
+/* A page's title block sits closer to what follows than the page's other sections do, as on the matchup
+   page: it takes 12px off the page's 24px gap. */
+.page-header {
+  margin-bottom: -0.75rem;
+}
