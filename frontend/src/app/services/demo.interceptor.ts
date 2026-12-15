@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, map, throwError } from 'rxjs';
+import { catchError, filter, forkJoin, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { DemoModeService } from './demo-mode.service';
 import { DEMO_LEAGUE_ID } from '../utils/demo';
@@ -25,8 +25,14 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   if (!route) {
     return throwError(() => notInDemo(404));
   }
-  return next(new HttpRequest('GET', route.path, { responseType: 'json' })).pipe(
-    map((event) => (event instanceof HttpResponse && route.select ? event.clone({ body: route.select(event.body) }) : event)),
-    catchError((err: HttpErrorResponse) => throwError(() => notInDemo(err.status || 404))),
-  );
+  const fixture = (path: string) => next(new HttpRequest('GET', path, { responseType: 'json' }));
+  const answer = route.with
+    ? // An answer drawn from two fixtures: both are fetched, and select makes one answer of them.
+      forkJoin([route.path, route.with].map((path) => fixture(path).pipe(filter((e): e is HttpResponse<unknown> => e instanceof HttpResponse)))).pipe(
+        map(([main, other]) => main.clone({ body: route.select ? route.select(main.body, other.body) : main.body })),
+      )
+    : fixture(route.path).pipe(
+        map((event) => (event instanceof HttpResponse && route.select ? event.clone({ body: route.select(event.body) }) : event)),
+      );
+  return answer.pipe(catchError((err: HttpErrorResponse) => throwError(() => notInDemo(err.status || 404))));
 };

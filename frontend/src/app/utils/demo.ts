@@ -1,6 +1,7 @@
 import { DemoFrame, DemoManifest, DemoScenario } from '../models/demo.model';
-import { AvailablePlayer, PlayerHistory, WeekMatchups } from '../models/team.model';
+import { AvailablePlayer, PlayerDetail, PlayerGame, PlayerHistory, WeekMatchups } from '../models/team.model';
 import { REFRESH_INTERVAL_MS } from './live-refresh';
+import { gamePhase } from './player-format';
 
 // The demo league's plumbing: which fixture answers each backend call, and the game-day replay's
 // steps. See docs/PLAN.md, "Demo mode".
@@ -26,10 +27,12 @@ export const DEMO_SCENARIO_INFO: Record<DemoScenario, { label: string; descripti
 export const DEMO_STEP_MS = REFRESH_INTERVAL_MS;
 
 // A fixture file under the app's base path, and how to cut the answer from it when it holds more
-// than was asked for.
+// than was asked for. With `with`, the answer also draws on a second fixture, passed to select
+// beside the first.
 export interface DemoRoute {
   path: string;
-  select?: (json: unknown) => unknown;
+  with?: string;
+  select?: (json: unknown, other?: unknown) => unknown;
 }
 
 // Where the game-day replay is: null on the first step (the Sunday-morning capture), else the
@@ -40,7 +43,7 @@ const ID = /^\d+$/;
 
 // The fixture that answers a demo request to /api/espn/<endpoint>, or null for one the demo doesn't
 // have (an unknown endpoint, or an id that isn't one). On game day, the current frame's matchups
-// are the week, and each team is as it is in them.
+// are the week, and each team, and each rostered player's game this week, is as it is in them.
 export function demoRoute(
   endpoint: string,
   body: Record<string, unknown>,
@@ -75,7 +78,11 @@ export function demoRoute(
     }
     case 'player': {
       const playerId = id('playerId');
-      return playerId === null ? null : { path: `${base}/player/${playerId}.json` };
+      if (playerId === null) return null;
+      const path = `${base}/player/${playerId}.json`;
+      if (frame === null) return { path };
+      const asOf = new Date(frames[frame].capturedAt);
+      return { path, with: matchups, select: (detail, week) => withReplayGame(detail as PlayerDetail, week as WeekMatchups, asOf) };
     }
     case 'player-history': {
       const wanted = new Set((body['playerIds'] as number[] | undefined) ?? []);
@@ -98,6 +105,38 @@ export function demoRoute(
     default:
       return null;
   }
+}
+
+// A player's detail as of a game-day replay step. The player files are captured once, on Sunday
+// morning, so this week's game is filled in from the step's matchups, the way the backend reads
+// ESPN's: played, with the points and the stat summary, once the player has any; not played once
+// the game is over without them; otherwise as captured. A replay step has no per-stat columns or
+// scoring breakdown, so statSummary stands in for both. Players on no roster aren't in the matchups
+// and stay as captured.
+export function withReplayGame(detail: PlayerDetail, week: WeekMatchups, asOf: Date): PlayerDetail {
+  const player = week.teams.flatMap((t) => t.team.players).find((p) => p.playerId === detail.playerId);
+  const captured = detail.games.find((g) => g.week === week.scoringPeriod);
+  if (!player || captured?.status !== 'Upcoming') return detail;
+
+  const phase = gamePhase(player, asOf);
+  const played = player.points !== 0 || player.statLine !== null;
+  if (!(phase === 'live' && played) && phase !== 'final') return detail;
+
+  const game: PlayerGame = {
+    ...captured,
+    status: played ? 'Played' : 'DidNotPlay',
+    points: played ? player.points : 0,
+    statLine: null,
+    scoringBreakdown: null,
+    statSummary: player.statLine,
+  };
+  const totalPoints = detail.summary.totalPoints + game.points!;
+  const gamesPlayed = detail.summary.gamesPlayed + (played ? 1 : 0);
+  return {
+    ...detail,
+    summary: { ...detail.summary, totalPoints, gamesPlayed, averagePoints: gamesPlayed ? totalPoints / gamesPlayed : 0 },
+    games: detail.games.map((g) => (g === captured ? game : g)),
+  };
 }
 
 // The available players at each position asked for, up to perPosition each, in the order captured.

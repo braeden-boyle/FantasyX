@@ -385,6 +385,14 @@
         @case ('Played') {
           @if (game!.scoringBreakdown) {
             <app-scoring-breakdown [game]="game!" />
+          } @else if (game!.statSummary !== undefined) {
+            <!-- The demo replay has the week's points and stat summary, but no breakdown. -->
+            <p class="text-surface-500">
+              {{ game!.points | number: '1.1-1' }} points
+              @if (game!.statSummary) {
+                · {{ game!.statSummary }}
+              }
+            </p>
           } @else {
             <p class="text-surface-500">
               {{ game!.points | number: '1.1-1' }} points; ESPN didn't send a breakdown for this game.

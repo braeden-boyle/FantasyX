@@ -228,6 +228,9 @@
                     @for (value of game.statLine; track $index) {
                       <td class="!text-right">{{ value }}</td>
                     }
+                  } @else if (game.statSummary !== undefined) {
+                    <!-- The demo replay's game this week: a summary rather than a value per column. -->
+                    <td [attr.colspan]="statColumns().length" class="whitespace-nowrap">{{ game.statSummary ?? '—' }}</td>
                   } @else {
                     <td [attr.colspan]="statColumns().length" class="text-surface-500">DNP</td>
                   }

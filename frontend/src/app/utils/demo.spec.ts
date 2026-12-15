@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DemoFrame, DemoManifest } from '../models/demo.model';
-import { AvailablePlayer, PlayerHistory, Team, WeekMatchups } from '../models/team.model';
+import { AvailablePlayer, Player, PlayerDetail, PlayerGame, PlayerHistory, Team, WeekMatchups } from '../models/team.model';
 import {
   DEMO_STEP_MS,
   demoRoute,
@@ -10,6 +10,7 @@ import {
   skipAheadStart,
   stepFrame,
   stepTimes,
+  withReplayGame,
 } from './demo';
 
 // Three frames: game 7 live in frames 0 and 1 and final in 1, game 8 kicking off in frame 2.
@@ -48,6 +49,15 @@ describe('demoRoute', () => {
     expect(route('nfl-game', { eventId: '8' }, 1)?.path).toBe('demo/gameday/nfl-game/8.json');
   });
 
+  it('answers a player from their file, on game day with this week from the frame’s matchups', () => {
+    const fromFrame = route('player', { playerId: 12 }, 1)!;
+    expect(fromFrame.path).toBe('demo/gameday/player/12.json');
+    expect(fromFrame.with).toBe('demo/gameday/frames/1/matchups.json');
+    const detail = playerDetail();
+    const week = weekWith({ points: 9.5, statLine: '4 REC, 61 YD', gameState: 'in' });
+    expect(fromFrame.select!(detail, week)).toEqual(withReplayGame(detail, week, new Date(frames[1].capturedAt)));
+  });
+
   it('cuts the history down to the players asked for', () => {
     const r = route('player-history', { playerIds: [2, 3] })!;
     const all = [1, 2, 3].map((playerId) => ({ playerId }) as PlayerHistory);
@@ -60,6 +70,71 @@ describe('demoRoute', () => {
     expect(route('team', {})).toBeNull();
     expect(route('nfl-game', { eventId: '7/../../x' })).toBeNull();
     expect(route('logo', { url: 'https://example.com' })).toBeNull();
+  });
+});
+
+// Player 12, with week 8 played and week 9, this week, still to come as captured on Sunday morning.
+function playerDetail(): PlayerDetail {
+  const game = (week: number, rest: Partial<PlayerGame>): PlayerGame => ({
+    week,
+    status: 'Upcoming',
+    opponent: 'DAL',
+    isHome: true,
+    gameTimeUtc: '2026-11-01T17:00:00Z',
+    opponentPositionRank: null,
+    projectedPoints: 10,
+    points: null,
+    statLine: null,
+    scoringBreakdown: null,
+    ...rest,
+  });
+  return {
+    playerId: 12,
+    currentWeek: 9,
+    summary: { totalPoints: 20, averagePoints: 20, gamesPlayed: 1, positionRank: 4, seasonProjection: 150, restOfSeasonProjection: 90 },
+    games: [game(8, { status: 'Played', points: 20, statLine: ['5/7', '80', '1'] }), game(9, {}), game(10, {})],
+  } as PlayerDetail;
+}
+
+// Week 9's matchups, with player 12 on the second team as given.
+function weekWith(player: Partial<Player>): WeekMatchups {
+  const p = { playerId: 12, opponent: 'DAL', gameTimeUtc: '2026-11-01T17:00:00Z', gameFinal: false, gameState: null, ...player };
+  return {
+    scoringPeriod: 9,
+    teams: [{ team: { players: [{ playerId: 3 }] } }, { team: { players: [p] } }],
+  } as unknown as WeekMatchups;
+}
+
+describe('withReplayGame', () => {
+  const asOf = new Date('2026-11-01T18:00:00Z');
+  const thisWeek = (d: PlayerDetail) => d.games.find((g) => g.week === 9)!;
+
+  it('fills in this week’s game once the player has points or stats', () => {
+    const patched = withReplayGame(playerDetail(), weekWith({ points: 9.5, statLine: '4 REC, 61 YD', gameState: 'in' }), asOf);
+    expect(thisWeek(patched)).toMatchObject({ status: 'Played', points: 9.5, statLine: null, statSummary: '4 REC, 61 YD' });
+    expect(patched.summary).toMatchObject({ totalPoints: 29.5, gamesPlayed: 2, averagePoints: 14.75 });
+    expect(patched.games.filter((g) => g.week !== 9)).toEqual(playerDetail().games.filter((g) => g.week !== 9));
+  });
+
+  it('counts a game over with no stats as not played', () => {
+    const patched = withReplayGame(playerDetail(), weekWith({ points: 0, statLine: null, gameState: 'post' }), asOf);
+    expect(thisWeek(patched)).toMatchObject({ status: 'DidNotPlay', points: 0, statSummary: null });
+    expect(patched.summary).toMatchObject({ totalPoints: 20, gamesPlayed: 1, averagePoints: 20 });
+  });
+
+  it('leaves the game as captured before kickoff, live without stats yet, or for a player on no roster', () => {
+    const detail = playerDetail();
+    expect(withReplayGame(detail, weekWith({ points: 0, statLine: null, gameState: 'pre' }), asOf)).toBe(detail);
+    expect(withReplayGame(detail, weekWith({ points: 0, statLine: null, gameState: 'in' }), asOf)).toBe(detail);
+    const unrostered = { ...detail, playerId: 40 };
+    expect(withReplayGame(unrostered, weekWith({ points: 9.5, gameState: 'in' }), asOf)).toBe(unrostered);
+  });
+
+  it('follows the kickoff time when the frame has no scoreboard', () => {
+    const before = new Date('2026-11-01T16:00:00Z');
+    const week = weekWith({ points: 9.5, statLine: '4 REC, 61 YD' });
+    expect(thisWeek(withReplayGame(playerDetail(), week, before)).status).toBe('Upcoming');
+    expect(thisWeek(withReplayGame(playerDetail(), week, asOf)).status).toBe('Played');
   });
 });
 
